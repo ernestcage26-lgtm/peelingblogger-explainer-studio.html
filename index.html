@@ -1,572 +1,660 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ceb">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PeelingBlogger — Chat-First Explainer Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PeelingBlogger Studio v0.3 — Ang Bag-ong Panahon Sa Video Editing</title>
   <style>
     :root {
-      --bg: #141414;
-      --panel: #1c1c1c;
-      --panel-2: #242424;
-      --text: #f3f3f3;
-      --muted: #a1a1aa;
-      --accent: #FF7A00;
-      --accent-soft: rgba(255, 122, 0, 0.14);
-      --border: rgba(255, 255, 255, 0.1);
-      --dot: rgba(255, 255, 255, 0.08);
-      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body[data-theme="emerald"] {
-      --accent: #10B981;
-      --accent-soft: rgba(16, 185, 129, 0.15);
-    }
-
-    body[data-theme="cyan"] {
-      --accent: #06B6D4;
-      --accent-soft: rgba(6, 182, 212, 0.15);
+      --accent: #ff6b00;
+      --accent-soft: rgba(255, 107, 0, 0.18);
+      --accent-glow: rgba(255, 107, 0, 0.35);
+      --bg: #07090e;
+      --panel: #101520;
+      --panel-2: #161d2c;
+      --text: #ffffff;
+      --muted: #9aa6bd;
+      --border: rgba(255, 255, 255, 0.11);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background: #0c0c0c;
+      background: var(--bg);
       color: var(--text);
-      font-family: var(--sans);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       min-height: 100vh;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 16px 12px 40px;
-      gap: 16px;
+      gap: 14px;
     }
 
-    /* Top Control Bar (Outside 9:16 Stage) */
-    .controls-bar {
+    .app-shell {
       width: 100%;
       max-width: 440px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 14px;
     }
 
-    .controls-top {
+    .studio-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .brand-tag {
-      font-family: var(--mono);
-      font-size: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
       color: var(--accent);
-      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
 
     .theme-pills {
       display: flex;
       gap: 6px;
-      align-items: center;
     }
 
-    .theme-btn {
-      border: 1px solid var(--border);
+    .pill-btn {
       background: var(--panel-2);
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 4px 8px;
+      color: var(--muted);
+      border: 1px solid var(--border);
       border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
       cursor: pointer;
     }
 
-    .theme-btn.active {
-      border-color: var(--accent);
+    .pill-btn.active {
       background: var(--accent-soft);
-      color: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
     }
 
-    .prompt-row {
+    .input-row {
       display: flex;
       gap: 8px;
     }
 
-    input[type="text"] {
+    .topic-input {
       flex: 1;
-      background: #121212;
+      background: var(--panel-2);
+      color: #fff;
       border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 9px 11px;
+      border-radius: 12px;
+      padding: 10px 12px;
       font-size: 13px;
       outline: none;
     }
 
-    input[type="text"]:focus {
+    .topic-input:focus {
       border-color: var(--accent);
+    }
+
+    .btn {
+      background: var(--panel-2);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
 
     .btn-primary {
       background: var(--accent);
-      color: #111;
-      font-weight: 700;
-      font-family: var(--mono);
-      font-size: 12px;
-      border: none;
-      border-radius: 10px;
-      padding: 0 14px;
-      cursor: pointer;
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 18px var(--accent-glow);
     }
 
-    .btn-secondary {
-      background: var(--panel-2);
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      cursor: pointer;
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
     }
 
-    /* 9:16 Vertical Stage */
-    .stage-wrapper {
-      width: 100%;
-      max-width: 405px;
-      aspect-ratio: 9 / 16;
-      background-color: var(--bg);
-      background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
-      background-size: 18px 18px;
-      border: 1px solid var(--border);
-      border-radius: 22px;
+    .action-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .stage-frame {
       position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      border-radius: 24px;
       overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #1b2438 0%, #090c14 78%);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 22px 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      padding: 18px;
     }
 
-    /* Discreet Replay Button for Screen Recording */
-    .replay-btn {
+    .stage-grid {
       position: absolute;
-      top: 12px;
-      right: 12px;
-      z-index: 20;
-      width: 28px;
-      height: 28px;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    .stage-glow {
+      position: absolute;
+      width: 240px;
+      height: 240px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(20, 20, 20, 0.55);
-      color: rgba(255, 255, 255, 0.55);
-      font-family: var(--mono);
-      font-size: 12px;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      transition: all 0.2s ease;
+      background: var(--accent);
+      filter: blur(95px);
+      opacity: 0.24;
+      top: 16%;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
     }
 
-    .replay-btn:hover {
-      color: var(--accent);
-      border-color: var(--accent);
-      background: rgba(20, 20, 20, 0.9);
-    }
-
-    .stage-header {
-      padding-top: 8px;
-    }
-
-    .kicker {
-      font-family: var(--mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-
-    .mono-title {
-      font-family: var(--mono);
-      font-size: 21px;
-      line-height: 1.2;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .mono-title span {
-      color: var(--accent);
-    }
-
-    /* Animated SVG Node Diagram */
-    .diagram-box {
-      background: rgba(28, 28, 28, 0.78);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      backdrop-filter: blur(6px);
-    }
-
-    svg.node-graph {
-      width: 100%;
-      height: 170px;
-      display: block;
-    }
-
-    .edge-line {
-      stroke: var(--accent);
-      stroke-width: 2;
-      stroke-dasharray: 5 5;
-      opacity: 0.75;
-      animation: dashFlow 1.6s linear infinite;
-    }
-
-    @keyframes dashFlow {
-      to {
-        stroke-dashoffset: -20;
-      }
-    }
-
-    .node-circle {
-      fill: #181818;
-      stroke: var(--accent);
-      stroke-width: 2;
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: popIn 0.45s ease backwards;
-    }
-
-    .node-circle.n1 { animation-delay: 0.1s; }
-    .node-circle.n2 { animation-delay: 0.25s; }
-    .node-circle.n3 { animation-delay: 0.4s; }
-
-    @keyframes popIn {
-      from {
-        transform: scale(0.5);
-        opacity: 0;
-      }
-      to {
-        transform: scale(1);
-        opacity: 1;
-      }
-    }
-
-    .node-label {
-      font-family: var(--mono);
-      font-size: 10px;
-      fill: var(--text);
-      text-anchor: middle;
-    }
-
-    /* Dynamic Counter & Scene Card */
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
+    .top-meta {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
       gap: 10px;
-      margin-top: 10px;
     }
 
-    .metric-card {
-      background: rgba(28, 28, 28, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
+    .progress-bars {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
     }
 
-    .metric-val {
-      font-family: var(--mono);
-      font-size: 20px;
-      font-weight: 700;
+    .bar-track {
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+
+    .meta-row .brand-tag {
       color: var(--accent);
     }
 
-    .metric-lbl {
-      font-family: var(--mono);
+    .scene-content {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: auto 0;
+      animation: fadeUp 0.35s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .scene-badge {
+      align-self: flex-start;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-glow);
+      padding: 5px 11px;
+      border-radius: 999px;
       font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .scene-title {
+      font-size: 27px;
+      line-height: 1.15;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+    }
+
+    .scene-title span {
+      color: var(--accent);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: rgba(16, 21, 32, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+
+    .stat-num {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
       color: var(--muted);
       text-transform: uppercase;
       margin-top: 2px;
     }
 
-    .scene-box {
-      background: rgba(24, 24, 24, 0.9);
+    .narration-card {
+      background: rgba(16, 21, 32, 0.9);
       border-left: 3px solid var(--accent);
-      border-radius: 10px;
-      padding: 12px;
-    }
-
-    .scene-step {
-      font-family: var(--mono);
-      font-size: 10px;
-      color: var(--accent);
-      margin-bottom: 4px;
-    }
-
-    .scene-text {
-      font-size: 14px;
-      line-height: 1.45;
-      color: var(--text);
-    }
-
-    .stage-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--mono);
-      font-size: 10px;
-      color: var(--muted);
       border-top: 1px solid var(--border);
-      padding-top: 10px;
-    }
-
-    .stage-footer strong {
-      color: var(--text);
-    }
-
-    /* Exported Prompt / JSON Drawer */
-    .output-box {
-      width: 100%;
-      max-width: 440px;
-      background: var(--panel);
-      border: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px;
+      padding: 13px 14px;
     }
 
-    .output-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-family: var(--mono);
+    .narration-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .narration-text {
+      font-size: 14px;
+      line-height: 1.48;
+      color: #eef2fa;
+    }
+
+    .footer-note {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .status-line {
       font-size: 11px;
       color: var(--muted);
-    }
-
-    pre {
-      background: #121212;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: #d4d4d8;
-      white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 180px;
-      overflow-y: auto;
+      text-align: center;
     }
   </style>
 </head>
-<body data-theme="orange">
-
-  <!-- Chat-First Prompt Bar -->
-  <div class="controls-bar">
-    <div class="controls-top">
-      <span class="brand-tag">// PEELINGBLOGGER STUDIO v0.1</span>
-      <div class="theme-pills">
-        <button class="theme-btn active" onclick="setTheme('orange', this)">ORANGE</button>
-        <button class="theme-btn" onclick="setTheme('emerald', this)">GREEN</button>
-        <button class="theme-btn" onclick="setTheme('cyan', this)">CYAN</button>
-      </div>
-    </div>
-
-    <div class="prompt-row">
-      <input
-        id="chatInput"
-        type="text"
-        placeholder="I-type ang topic o chat prompt (e.g. Paano gumagana ang 3-man crew)"
-        value="Paano gumagana ang chat-first explainer workflow"
-      />
-      <button class="btn-primary" onclick="generateFromChat()">BUILD</button>
-    </div>
-
-    <div style="display:flex; gap:8px; justify-content:space-between;">
-      <button class="btn-secondary" onclick="nextScene()">▶ NEXT SCENE</button>
-      <button class="btn-secondary" onclick="copyBlueprint()">COPY SCENE JSON</button>
-    </div>
-  </div>
-
-  <!-- 9:16 Vertical Recording Canvas -->
-  <div class="stage-wrapper" id="stage">
-    <button class="replay-btn" title="Replay animation" onclick="replayStage()">↻</button>
-
-    <div class="stage-header">
-      <div class="kicker" id="stageKicker">CHAT-FIRST EXPLAINER</div>
-      <h1 class="mono-title" id="stageTitle">Mula <span>Prompt</span> Hanggang Scene</h1>
-    </div>
-
-    <div class="diagram-box">
-      <svg class="node-graph" viewBox="0 0 360 170" id="svgDiagram">
-        <line x1="70" y1="55" x2="180" y2="115" class="edge-line" />
-        <line x1="180" y1="115" x2="290" y2="55" class="edge-line" />
-
-        <circle cx="70" cy="55" r="26" class="node-circle n1" />
-        <text x="70" y="59" class="node-label">01 PROMPT</text>
-
-        <circle cx="180" cy="115" r="28" class="node-circle n2" />
-        <text x="180" y="119" class="node-label">02 SCENES</text>
-
-        <circle cx="290" cy="55" r="26" class="node-circle n3" />
-        <text x="290" y="59" class="node-label">03 9:16 REEL</text>
-      </svg>
-
-      <div class="metrics-grid">
-        <div class="metric-card">
-          <div class="metric-val" id="counterScenes">03</div>
-          <div class="metric-lbl">AUTO SCENES</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-val" id="counterRatio">9:16</div>
-          <div class="metric-lbl">VERTICAL RATIO</div>
+<body>
+  <div class="app-shell">
+    <div class="studio-panel">
+      <div class="brand-row">
+        <span>// PEELINGBLOGGER STUDIO v0.3</span>
+        <div class="theme-pills">
+          <button class="pill-btn active" data-theme="orange">ORANGE</button>
+          <button class="pill-btn" data-theme="green">GREEN</button>
+          <button class="pill-btn" data-theme="cyan">CYAN</button>
         </div>
       </div>
+
+      <div class="input-row">
+        <input
+          type="text"
+          id="topicInput"
+          class="topic-input"
+          value="ANG BAG-ONG PANAHON SA VIDEO EDITING"
+          placeholder="I-type ang topic..."
+        />
+        <button class="btn btn-primary" id="buildBtn">BUILD</button>
+      </div>
+
+      <div class="action-grid">
+        <button class="btn" id="prevBtn">◀ PREV</button>
+        <button class="btn btn-primary" id="nextBtn">▶ NEXT SCENE</button>
+        <button class="btn" id="autoBtn">⏯ AUTO: OFF</button>
+      </div>
+
+      <div class="action-grid-2">
+        <label class="btn" for="audioFile">
+          🎵 LOAD AUDIO
+          <input type="file" id="audioFile" accept="audio/*" />
+        </label>
+        <button class="btn" id="copyJsonBtn">COPY SCENE JSON</button>
+      </div>
+
+      <div class="status-line" id="statusLine">Ready • 6 Scenes • ANG BAG-ONG PANAHON SA VIDEO EDITING</div>
     </div>
 
-    <div class="scene-box">
-      <div class="scene-step" id="sceneStep">SCENE 1 / 3 • HOOK</div>
-      <p class="scene-text" id="sceneText">
-        Isang prompt lang ang kailangan para hatiin ang topic sa malinaw na visual beats.
-      </p>
-    </div>
+    <div class="stage-frame" id="stageFrame">
+      <div class="stage-grid"></div>
+      <div class="stage-glow"></div>
 
-    <div class="stage-footer">
-      <span><strong>PeelingBlogger</strong></span>
-      <span id="footerTopic">EXPLAINER ENGINE</span>
+      <div class="top-meta">
+        <div class="progress-bars" id="progressBars"></div>
+        <div class="meta-row">
+          <span class="brand-tag">PEELINGBLOGGER • 9:16</span>
+          <span id="sceneCounter">SCENE 1 / 6</span>
+        </div>
+      </div>
+
+      <div class="scene-content" id="sceneContent"></div>
+
+      <div class="footer-note" id="footerNote">ANG BAG-ONG PANAHON SA VIDEO EDITING</div>
     </div>
   </div>
 
-  <!-- Structured Scene Output for Coding/Voiceover Pipeline -->
-  <div class="output-box">
-    <div class="output-header">
-      <span>GENERATED SCENE BLUEPRINT</span>
-      <span id="copyStatus">READY</span>
-    </div>
-    <pre id="jsonOutput"></pre>
-  </div>
+  <audio id="voicePlayer"></audio>
 
   <script>
-    let currentScenes = [];
-    let activeIndex = 0;
+    const THEMES = {
+      orange: { accent: '#ff6b00', soft: 'rgba(255, 107, 0, 0.18)', glow: 'rgba(255, 107, 0, 0.35)' },
+      green:  { accent: '#10b981', soft: 'rgba(16, 185, 129, 0.18)', glow: 'rgba(16, 185, 129, 0.35)' },
+      cyan:   { accent: '#06b6d4', soft: 'rgba(6, 182, 212, 0.18)', glow: 'rgba(6, 182, 212, 0.35)' }
+    };
 
-    function setTheme(theme, btn) {
-      document.body.setAttribute("data-theme", theme);
-      document.querySelectorAll(".theme-btn").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-    }
+    let currentTopic = "ANG BAG-ONG PANAHON SA VIDEO EDITING";
+    let scenes = [];
+    let currentScene = 0;
+    let autoTimer = null;
 
-    function animateCounter(el, target, suffix = "") {
-      const start = 0;
-      const duration = 550;
-      const startTime = performance.now();
+    const topicInput = document.getElementById('topicInput');
+    const buildBtn = document.getElementById('buildBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const autoBtn = document.getElementById('autoBtn');
+    const audioFile = document.getElementById('audioFile');
+    const voicePlayer = document.getElementById('voicePlayer');
+    const copyJsonBtn = document.getElementById('copyJsonBtn');
+    const statusLine = document.getElementById('statusLine');
+    const progressBars = document.getElementById('progressBars');
+    const sceneCounter = document.getElementById('sceneCounter');
+    const sceneContent = document.getElementById('sceneContent');
+    const footerNote = document.getElementById('footerNote');
 
-      function update(now) {
-        const progress = Math.min((now - startTime) / duration, 1);
-        const val = Math.floor(progress * (target - start) + start);
-        el.textContent = String(val).padStart(2, "0") + suffix;
-        if (progress < 1) requestAnimationFrame(update);
+    function buildScenesForTopic(topic) {
+      const cleanTopic = (topic || "ANG BAG-ONG PANAHON SA VIDEO EDITING").trim();
+      const isDefaultTopic = cleanTopic.toUpperCase() === "ANG BAG-ONG PANAHON SA VIDEO EDITING";
+
+      if (isDefaultTopic) {
+        return [
+          {
+            tag: "SCENE 1 • HOOK",
+            titleBefore: "Lahi Na Ang Dagan Sa ",
+            titleAccent: "Video Editing Karon",
+            stat1Num: "NEW ERA",
+            stat1Label: "Mas Gaan & Klaro",
+            stat2Num: "9:16",
+            stat2Label: "Vertical Format",
+            line: "Kabalo ba ka... nga ang paghimo og video karon... lahi na kaayo kaysa sauna? Dili na kinahanglan nga lisod ug bug-at... para makahimo og nindot nga output.",
+            footer: cleanTopic.toUpperCase()
+          },
+          {
+            tag: "SCENE 2 • SAUNA VS KARON",
+            titleBefore: "Gikan Sa Bug-at Ngadto Sa ",
+            titleAccent: "Mas Paspas Nga Dagan",
+            stat1Num: "OLD WAY",
+            stat1Label: "Bug-at nga Setup",
+            stat2Num: "NOW",
+            stat2Label: "Smart Workflows",
+            line: "Sauna... mag-agad pa ta sa mahal nga computer... daghang software... ug taas nga oras sa pag-edit. Apan karon... naa nay mga bag-ong tools... ug mas paspas nga paagi sa pag-organize sa mga eksena.",
+            footer: "SAUNA VS KARON • VIDEO WORKFLOW"
+          },
+          {
+            tag: "SCENE 3 • TINGOG UG ISTORYA",
+            titleBefore: "Kusog Nga ",
+            titleAccent: "Istorya Ug Tingog",
+            stat1Num: "VOICE",
+            stat1Label: "Klaro nga Pacing",
+            stat2Num: "STORY",
+            stat2Label: "Makapapaminaw",
+            line: "Ang tinood nga kusog sa video... dili ra sa epekto... kundili sa klaro nga istorya ug tingog nga makapapaminaw. Kung nindot ang pagkahan-ay sa script... mas dali masabtan ang matag segundo.",
+            footer: "STORYTELLING FIRST • PEELINGBLOGGER"
+          },
+          {
+            tag: "SCENE 4 • ANDROID WORKFLOW",
+            titleBefore: "Bisan Phone Ra Ang Gamit, ",
+            titleAccent: "Madiskartehan Na",
+            stat1Num: "ANDROID",
+            stat1Label: "Mobile Ready",
+            stat2Num: "BROWSER",
+            stat2Label: "Instant Preview",
+            line: "Bisag Android phone ra ang imong gamit... pwede na ka mag-andam og script... mag-generate og voiceover... ug mag-preview og mga visual scenes sa browser. Ang importante... kabalo ka sa imong dagan.",
+            footer: "MOBILE CREATOR SETUP • 9:16"
+          },
+          {
+            tag: "SCENE 5 • KREATIBIDAD",
+            titleBefore: "Teknolohiya Tabang Ra, ",
+            titleAccent: "Ideya Ang Magdala",
+            stat1Num: "IDEA",
+            stat1Label: "Imong Diskarte",
+            stat2Num: "CRAFT",
+            stat2Label: "Tinud-anay nga Estilo",
+            line: "Ang teknolohiya... tabang lang na. Ang imong ideya... ang imong diskarte... ug ang imong pagkamatinud-anon sa imong content... mao gyud ang magdala sa kalainan.",
+            footer: "CREATIVE DIRECTION • ORIGINAL VOICE"
+          },
+          {
+            tag: "SCENE 6 • OUTRO",
+            titleBefore: "Kini Ang ",
+            titleAccent: "PeelingBlogger",
+            stat1Num: "OPEN ERA",
+            stat1Label: "Bag-ong Kahigayunan",
+            stat2Num: "PEELINGBLOGGER",
+            stat2Label: "Brought To Life",
+            line: "Mao ni ang bag-ong panahon sa video editing. Mas bukas... mas paspas... ug mas daghan og kahigayunan para sa mga creators. Kini ang PeelingBlogger... creative ideas, brought to life.",
+            footer: "PEELINGBLOGGER • CREATIVE IDEAS BROUGHT TO LIFE"
+          }
+        ];
       }
-      requestAnimationFrame(update);
-    }
-
-    function buildScenesFromPrompt(rawPrompt) {
-      const clean = (rawPrompt || "Explainer Topic").trim();
-      const shortTag = clean.length > 26 ? clean.slice(0, 26).toUpperCase() : clean.toUpperCase();
 
       return [
         {
-          step: "SCENE 1 / 3 • HOOK",
-          role: "Hook & Problem",
-          narrationCue: `Simulan natin sa malinaw na tanong tungkol sa ${clean}...`,
-          visualText: `Unang silip sa "${clean}" — diretso sa punto at madaling sundan.`
+          tag: "SCENE 1 • HOOK",
+          titleBefore: "Unang Silip Sa ",
+          titleAccent: cleanTopic,
+          stat1Num: "01",
+          stat1Label: "Opening Hook",
+          stat2Num: "9:16",
+          stat2Label: "Vertical Reel",
+          line: `Magsugod ta sa klaro nga hook para sa "${cleanTopic}" aron makuha dayon ang atensyon sa viewers.`,
+          footer: cleanTopic.toUpperCase()
         },
         {
-          step: "SCENE 2 / 3 • BREAKDOWN",
-          role: "Core Mechanism",
-          narrationCue: `Hatiin ito sa tatlong malinaw na hakbang para hindi nakakalito//`,
-          visualText: `Pinaghihiwalay ang input, proseso, at final output sa bawat card.`
+          tag: "SCENE 2 • CONTEXT",
+          titleBefore: "Ngano Nga Importante Ang ",
+          titleAccent: "Kini Nga Topic",
+          stat1Num: "02",
+          stat1Label: "Core Context",
+          stat2Num: "PACING",
+          stat2Label: "Clear Flow",
+          line: `I-latag ang sukaranan ug kausaban sa "${cleanTopic}" para masabtan dayon ang dagan sa istorya.`,
+          footer: "STORY CONTEXT • PEELINGBLOGGER"
         },
         {
-          step: "SCENE 3 / 3 • TAKEAWAY",
-          role: "Summary & CTA",
-          narrationCue: `Kapag malinaw ang daloy, mas mabilis i-record at i-publish.`,
-          visualText: `Handa nang i-screen record sa 9:16 at isabay sa voiceover.`
+          tag: "SCENE 3 • KEY POINT",
+          titleBefore: "Pangunahing Punto Sa ",
+          titleAccent: "Imong Istorya",
+          stat1Num: "03",
+          stat1Label: "Key Insight",
+          stat2Num: "VISUALS",
+          stat2Label: "Scene Sync",
+          line: `I-highlight ang pinaka-importante nga punto sa "${cleanTopic}" nga mo-bagay sa imong narration.`,
+          footer: "KEY INSIGHT • MOTION STAGE"
+        },
+        {
+          tag: "SCENE 4 • PRACTICAL STEP",
+          titleBefore: "Unsaon Ni Pag-Apply Sa ",
+          titleAccent: "Adlaw-Adlaw",
+          stat1Num: "04",
+          stat1Label: "Action Step",
+          stat2Num: "SIMPLE",
+          stat2Label: "Repeatable",
+          line: `Ipakita kung unsaon pag-apply ang "${cleanTopic}" sa aktwal nga workflow nga dali sundon.`,
+          footer: "PRACTICAL WORKFLOW • 9:16"
+        },
+        {
+          tag: "SCENE 5 • TAKEAWAY",
+          titleBefore: "Ang Labing Dakong ",
+          titleAccent: "Pahinumdom",
+          stat1Num: "05",
+          stat1Label: "Takeaway",
+          stat2Num: "VOICE",
+          stat2Label: "Authentic Tone",
+          line: `Pahinumdoman ang viewers sa pinaka-mabulokon nga mensahe gikan sa "${cleanTopic}".`,
+          footer: "CORE TAKEAWAY • PEELINGBLOGGER"
+        },
+        {
+          tag: "SCENE 6 • OUTRO",
+          titleBefore: "Padayon Sa Paghimo Uban Sa ",
+          titleAccent: "PeelingBlogger",
+          stat1Num: "06",
+          stat1Label: "Closing",
+          stat2Num: "PEELINGBLOGGER",
+          stat2Label: "Brought To Life",
+          line: `Tapuson ang video sa "${cleanTopic}" uban ang klaro nga pagtapos gikan sa PeelingBlogger.`,
+          footer: "PEELINGBLOGGER • CREATIVE IDEAS BROUGHT TO LIFE"
         }
       ];
     }
 
-    function generateFromChat() {
-      const inputVal = document.getElementById("chatInput").value;
-      currentScenes = buildScenesFromPrompt(inputVal);
-      activeIndex = 0;
-
-      const words = (inputVal || "Topic").trim().split(/\s+/);
-      const lastWord = words[words.length - 1] || "Flow";
-      const firstPart = words.slice(0, -1).join(" ") || "Chat to";
-
-      document.getElementById("stageTitle").innerHTML = `${firstPart} <span>${lastWord}</span>`;
-      document.getElementById("footerTopic").textContent = (inputVal || "EXPLAINER").toUpperCase().slice(0, 24);
-
-      renderScene();
-      animateCounter(document.getElementById("counterScenes"), currentScenes.length);
-      replayStage();
-      updateJsonPreview();
+    function renderBars() {
+      progressBars.innerHTML = '';
+      scenes.forEach((_, idx) => {
+        const track = document.createElement('div');
+        track.className = 'bar-track';
+        const fill = document.createElement('div');
+        fill.className = 'bar-fill';
+        fill.style.width = idx <= currentScene ? '100%' : '0%';
+        if (idx > currentScene) fill.style.opacity = '0.2';
+        track.appendChild(fill);
+        progressBars.appendChild(track);
+      });
     }
 
     function renderScene() {
-      if (!currentScenes.length) return;
-      const s = currentScenes[activeIndex];
-      document.getElementById("sceneStep").textContent = s.step;
-      document.getElementById("sceneText").textContent = s.visualText;
+      const sc = scenes[currentScene];
+      sceneCounter.textContent = `SCENE ${currentScene + 1} / ${scenes.length}`;
+      footerNote.textContent = sc.footer;
+
+      sceneContent.innerHTML = `
+        <div class="scene-badge">${sc.tag}</div>
+        <h2 class="scene-title">${sc.titleBefore}<span>${sc.titleAccent}</span></h2>
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-num">${sc.stat1Num}</div>
+            <div class="stat-label">${sc.stat1Label}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">${sc.stat2Num}</div>
+            <div class="stat-label">${sc.stat2Label}</div>
+          </div>
+        </div>
+        <div class="narration-card">
+          <div class="narration-label">VOICEOVER / NARRATION</div>
+          <p class="narration-text">“${sc.line}”</p>
+        </div>
+      `;
+      renderBars();
     }
 
-    function nextScene() {
-      if (!currentScenes.length) return;
-      activeIndex = (activeIndex + 1) % currentScenes.length;
+    function goToScene(index) {
+      currentScene = (index + scenes.length) % scenes.length;
       renderScene();
-      replayStage();
     }
 
-    function replayStage() {
-      const svg = document.getElementById("svgDiagram");
-      const clone = svg.cloneNode(true);
-      svg.parentNode.replaceChild(clone, svg);
-      animateCounter(document.getElementById("counterScenes"), currentScenes.length || 3);
+    function stopAutoPlay() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+      autoBtn.textContent = "⏯ AUTO: OFF";
     }
 
-    function updateJsonPreview() {
-      const payload = {
-        brand: "PeelingBlogger",
-        format: "9:16",
-        prompt: document.getElementById("chatInput").value.trim(),
-        scenes: currentScenes
-      };
-      document.getElementById("jsonOutput").textContent = JSON.stringify(payload, null, 2);
+    function toggleAutoPlay() {
+      if (autoTimer) {
+        stopAutoPlay();
+        statusLine.textContent = "Auto-advance stopped";
+        return;
+      }
+      autoBtn.textContent = "⏸ AUTO: ON";
+      statusLine.textContent = "Auto-advancing scenes every 7s...";
+      if (voicePlayer.src) {
+        voicePlayer.play().catch(() => {});
+      }
+      autoTimer = setInterval(() => {
+        if (currentScene < scenes.length - 1) {
+          goToScene(currentScene + 1);
+        } else {
+          stopAutoPlay();
+          statusLine.textContent = "Finished all 6 scenes";
+        }
+      }, 7000);
     }
 
-    function copyBlueprint() {
-      const text = document.getElementById("jsonOutput").textContent;
-      navigator.clipboard?.writeText(text);
-      const status = document.getElementById("copyStatus");
-      status.textContent = "COPIED!";
-      setTimeout(() => (status.textContent = "READY"), 1500);
-    }
+    document.querySelectorAll('.pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const t = THEMES[btn.dataset.theme];
+        document.documentElement.style.setProperty('--accent', t.accent);
+        document.documentElement.style.setProperty('--accent-soft', t.soft);
+        document.documentElement.style.setProperty('--accent-glow', t.glow);
+      });
+    });
 
-    // Initial load
-    generateFromChat();
-  </script>
-</body>
-          </html>
+    buildBtn.addEventListener('click', () => {
+      
