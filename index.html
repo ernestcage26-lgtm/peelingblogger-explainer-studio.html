@@ -1,660 +1,182 @@
 <!DOCTYPE html>
 <html lang="ceb">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PeelingBlogger Studio v0.3 — Ang Bag-ong Panahon Sa Video Editing</title>
-  <style>
-    :root {
-      --accent: #ff6b00;
-      --accent-soft: rgba(255, 107, 0, 0.18);
-      --accent-glow: rgba(255, 107, 0, 0.35);
-      --bg: #07090e;
-      --panel: #101520;
-      --panel-2: #161d2c;
-      --text: #ffffff;
-      --muted: #9aa6bd;
-      --border: rgba(255, 255, 255, 0.11);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      min-height: 100vh;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .app-shell {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .studio-panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    }
-
-    .brand-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      color: var(--accent);
-      text-transform: uppercase;
-    }
-
-    .theme-pills {
-      display: flex;
-      gap: 6px;
-    }
-
-    .pill-btn {
-      background: var(--panel-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      cursor: pointer;
-    }
-
-    .pill-btn.active {
-      background: var(--accent-soft);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    .input-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .topic-input {
-      flex: 1;
-      background: var(--panel-2);
-      color: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      outline: none;
-    }
-
-    .topic-input:focus {
-      border-color: var(--accent);
-    }
-
-    .btn {
-      background: var(--panel-2);
-      color: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      box-shadow: 0 6px 18px var(--accent-glow);
-    }
-
-    .action-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .action-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    input[type="file"] {
-      display: none;
-    }
-
-    .stage-frame {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 9 / 16;
-      border-radius: 24px;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 20%, #1b2438 0%, #090c14 78%);
-      border: 1px solid var(--border);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 18px;
-    }
-
-    .stage-grid {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-      background-size: 32px 32px;
-      pointer-events: none;
-    }
-
-    .stage-glow {
-      position: absolute;
-      width: 240px;
-      height: 240px;
-      border-radius: 50%;
-      background: var(--accent);
-      filter: blur(95px);
-      opacity: 0.24;
-      top: 16%;
-      left: 50%;
-      transform: translateX(-50%);
-      pointer-events: none;
-    }
-
-    .top-meta {
-      position: relative;
-      z-index: 3;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .progress-bars {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 5px;
-    }
-
-    .bar-track {
-      height: 4px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.14);
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.25s ease;
-    }
-
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: var(--muted);
-    }
-
-    .meta-row .brand-tag {
-      color: var(--accent);
-    }
-
-    .scene-content {
-      position: relative;
-      z-index: 3;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin: auto 0;
-      animation: fadeUp 0.35s ease;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .scene-badge {
-      align-self: flex-start;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--accent-glow);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-    }
-
-    .scene-title {
-      font-size: 27px;
-      line-height: 1.15;
-      font-weight: 900;
-      letter-spacing: -0.4px;
-    }
-
-    .scene-title span {
-      color: var(--accent);
-    }
-
-    .stats-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .stat-box {
-      background: rgba(16, 21, 32, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 12px;
-    }
-
-    .stat-num {
-      font-size: 17px;
-      font-weight: 900;
-      color: var(--accent);
-    }
-
-    .stat-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: var(--muted);
-      text-transform: uppercase;
-      margin-top: 2px;
-    }
-
-    .narration-card {
-      background: rgba(16, 21, 32, 0.9);
-      border-left: 3px solid var(--accent);
-      border-top: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px 14px;
-    }
-
-    .narration-label {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      color: var(--accent);
-      text-transform: uppercase;
-      margin-bottom: 5px;
-    }
-
-    .narration-text {
-      font-size: 14px;
-      line-height: 1.48;
-      color: #eef2fa;
-    }
-
-    .footer-note {
-      position: relative;
-      z-index: 3;
-      text-align: center;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    .status-line {
-      font-size: 11px;
-      color: var(--muted);
-      text-align: center;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PeelingBlogger V5 — Automatic HTML Studio</title>
+<style>
+:root{
+  --orange:#ff6b00;--sky:#75c9f2;--gray:#687386;--paper:#f7f5ef;
+  --ink:#18202b;--white:#fff;--line:rgba(24,32,43,.13);
+  --accent:var(--orange);--accent-soft:rgba(255,107,0,.13);
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e9edf1;color:var(--ink);font-family:Inter,Arial,sans-serif}
+.app{max-width:1180px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(280px,390px) 1fr;gap:18px}
+.panel,.preview-wrap{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(22,34,50,.07)}
+h1{font-size:19px;margin:0 0 5px;letter-spacing:.5px}
+.sub{font-size:12px;color:var(--gray);margin-bottom:18px}
+label{display:block;font-size:12px;font-weight:800;margin:13px 0 6px}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fbfcfd;color:var(--ink);font:inherit;font-size:13px}
+textarea{min-height:155px;resize:vertical;line-height:1.5}
+button{border:0;border-radius:11px;padding:11px 13px;font-weight:800;font-size:12px;cursor:pointer;background:#edf1f5;color:var(--ink)}
+button.primary{background:var(--orange);color:white}
+button:active{transform:scale(.98)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.actions.three{grid-template-columns:repeat(3,1fr)}
+.hint{font-size:11px;color:var(--gray);line-height:1.5;margin-top:8px}
+.status{font-size:11px;color:#536173;margin-top:12px;min-height:16px}
+.preview-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.preview-head{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;letter-spacing:1px}
+.pill{padding:6px 9px;border-radius:99px;background:var(--accent-soft);color:var(--orange)}
+.stage{width:min(100%,430px);aspect-ratio:9/16;position:relative;overflow:hidden;border-radius:24px;background:var(--paper);border:1px solid #d9dce1;padding:6%;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
+.grid{position:absolute;inset:0;z-index:-2;background-image:linear-gradient(rgba(75,100,125,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(75,100,125,.075) 1px,transparent 1px);background-size:34px 34px;animation:gridMove 18s linear infinite}
+@keyframes gridMove{to{background-position:34px 34px}}
+.orb{position:absolute;width:65%;aspect-ratio:1;border-radius:50%;background:var(--sky);filter:blur(65px);opacity:.35;right:-20%;top:12%;z-index:-1;animation:float 7s ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(-24px,30px) scale(1.15)}}
+.topline{display:flex;justify-content:space-between;gap:10px;font-size:10px;font-weight:900;letter-spacing:1px;color:#526071}
+.brand{color:var(--orange)}
+.progress{display:flex;gap:5px;margin-top:12px}
+.progress i{height:4px;flex:1;border-radius:9px;background:#d9dee5}
+.progress i.done{background:var(--accent)}
+.content{margin:auto 0;animation:enter .45s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.tag{display:inline-block;padding:6px 10px;border-radius:99px;background:var(--accent-soft);color:var(--orange);font-size:10px;font-weight:900;letter-spacing:1px;margin-bottom:16px}
+.title{font-size:clamp(27px,5vw,43px);line-height:1.04;letter-spacing:-1.4px;font-weight:950;margin:0 0 16px;overflow-wrap:anywhere}
+.title em{font-style:normal;color:var(--orange)}
+.caption{font-size:clamp(14px,2.3vw,18px);line-height:1.48;background:rgba(255,255,255,.84);border:1px solid rgba(24,32,43,.1);border-left:4px solid var(--orange);border-radius:13px;padding:14px;box-shadow:0 8px 24px rgba(24,32,43,.07)}
+.caption .typed{display:inline}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.stat{background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stat b{display:block;color:var(--orange);font-size:15px}
+.stat small{font-size:9px;color:var(--gray);font-weight:800;letter-spacing:.7px}
+.mascot-slot{position:absolute;right:6%;bottom:15%;width:24%;min-width:68px;max-width:110px;aspect-ratio:3/4;border:1px dashed rgba(24,32,43,.28);border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:7px;font-size:9px;color:#596579;background:rgba(255,255,255,.52);overflow:hidden}
+.mascot-slot img{width:100%;height:100%;object-fit:contain}
+.footer{font-size:9px;font-weight:900;letter-spacing:1px;color:#657184;text-align:center;overflow-wrap:anywhere}
+.preview-controls{width:min(100%,430px);display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px}
+@media(max-width:760px){.app{grid-template-columns:1fr;padding:10px}.panel{order:1}.preview-wrap{order:2}.stage{width:min(100%,360px)}}
+</style>
 </head>
 <body>
-  <div class="app-shell">
-    <div class="studio-panel">
-      <div class="brand-row">
-        <span>// PEELINGBLOGGER STUDIO v0.3</span>
-        <div class="theme-pills">
-          <button class="pill-btn active" data-theme="orange">ORANGE</button>
-          <button class="pill-btn" data-theme="green">GREEN</button>
-          <button class="pill-btn" data-theme="cyan">CYAN</button>
-        </div>
-      </div>
+<div class="app">
+  <section class="panel">
+    <h1>PEELINGBLOGGER V5 STUDIO</h1>
+    <div class="sub">Automatic script-to-scenes • 9:16 vertical preview</div>
 
-      <div class="input-row">
-        <input
-          type="text"
-          id="topicInput"
-          class="topic-input"
-          value="ANG BAG-ONG PANAHON SA VIDEO EDITING"
-          placeholder="I-type ang topic..."
-        />
-        <button class="btn btn-primary" id="buildBtn">BUILD</button>
-      </div>
+    <label for="topic">VIDEO TOPIC</label>
+    <input id="topic" value="NEW YEAR: SAUNA UG KARON" placeholder="Ibutang ang topic">
 
-      <div class="action-grid">
-        <button class="btn" id="prevBtn">◀ PREV</button>
-        <button class="btn btn-primary" id="nextBtn">▶ NEXT SCENE</button>
-        <button class="btn" id="autoBtn">⏯ AUTO: OFF</button>
-      </div>
+    <label for="script">NARRATION SCRIPT</label>
+    <textarea id="script" placeholder="I-paste ang imong narration. Bulaga ang mga paragraph aron mahimong separate scenes.">Sa una, simple ra kaayo ang pagsaulog sa New Year. Magtapok ang pamilya, mag-andam og pagkaon, ug maghulat sa alas dose.
 
-      <div class="action-grid-2">
-        <label class="btn" for="audioFile">
-          🎵 LOAD AUDIO
-          <input type="file" id="audioFile" accept="audio/*" />
-        </label>
-        <button class="btn" id="copyJsonBtn">COPY SCENE JSON</button>
-      </div>
+Karon, lahi na ang dagan. Naa nay countdown sa cellphone, livestream, videos, ug daghang digital nga paagi sa pagselebrar.
 
-      <div class="status-line" id="statusLine">Ready • 6 Scenes • ANG BAG-ONG PANAHON SA VIDEO EDITING</div>
+Pero bisan pa sa kausaban sa panahon, importante gihapon ang panaghiusa sa pamilya ug ang paglaum sa bag-ong tuig.
+
+PeelingBlogger ErnestRuelanCage — Follow, Like, Share, and Bookmark.</textarea>
+
+    <label for="theme">DESIGN THEME</label>
+    <select id="theme">
+      <option value="orange">Orange • White • Gray • Sky Blue</option>
+      <option value="cream">Cream • Orange Editorial</option>
+      <option value="dark">Dark • Orange Studio</option>
+    </select>
+
+    <label for="mascot">MASCOT IMAGE (optional)</label>
+    <input id="mascot" type="file" accept="image/*">
+    <div class="hint">I-upload ang imong approved Mascot Explainer V5 image. Kini nga file gigamit lang sa local preview.</div>
+
+    <div class="actions">
+      <button class="primary" id="build">GENERATE SCENES</button>
+      <button id="copy">COPY SCENE JSON</button>
+      <button id="download">DOWNLOAD HTML</button>
+      <button id="exportJson">DOWNLOAD JSON</button>
     </div>
-
-    <div class="stage-frame" id="stageFrame">
-      <div class="stage-grid"></div>
-      <div class="stage-glow"></div>
-
-      <div class="top-meta">
-        <div class="progress-bars" id="progressBars"></div>
-        <div class="meta-row">
-          <span class="brand-tag">PEELINGBLOGGER • 9:16</span>
-          <span id="sceneCounter">SCENE 1 / 6</span>
-        </div>
-      </div>
-
-      <div class="scene-content" id="sceneContent"></div>
-
-      <div class="footer-note" id="footerNote">ANG BAG-ONG PANAHON SA VIDEO EDITING</div>
+    <div class="actions three">
+      <button id="prev">◀ PREV</button>
+      <button id="auto">AUTO: OFF</button>
+      <button id="next">NEXT ▶</button>
     </div>
-  </div>
+    <div class="status" id="status">Ready. I-edit ang topic ug narration, dayon Generate Scenes.</div>
+    <div class="hint"><b>Note:</b> Kini nga version adunay local scene generation ug preview. Dili pa kini konektado sa external AI API, voice service, o MP4 renderer. GitHub Actions mahimong gamiton sa build/publish workflow; kinahanglan lahi nga secure backend kung magdugang og AI API.</div>
+  </section>
 
-  <audio id="voicePlayer"></audio>
-
-  <script>
-    const THEMES = {
-      orange: { accent: '#ff6b00', soft: 'rgba(255, 107, 0, 0.18)', glow: 'rgba(255, 107, 0, 0.35)' },
-      green:  { accent: '#10b981', soft: 'rgba(16, 185, 129, 0.18)', glow: 'rgba(16, 185, 129, 0.35)' },
-      cyan:   { accent: '#06b6d4', soft: 'rgba(6, 182, 212, 0.18)', glow: 'rgba(6, 182, 212, 0.35)' }
-    };
-
-    let currentTopic = "ANG BAG-ONG PANAHON SA VIDEO EDITING";
-    let scenes = [];
-    let currentScene = 0;
-    let autoTimer = null;
-
-    const topicInput = document.getElementById('topicInput');
-    const buildBtn = document.getElementById('buildBtn');
-    const prevBtn = document.getElementById('prevBtn');
-    const nextBtn = document.getElementById('nextBtn');
-    const autoBtn = document.getElementById('autoBtn');
-    const audioFile = document.getElementById('audioFile');
-    const voicePlayer = document.getElementById('voicePlayer');
-    const copyJsonBtn = document.getElementById('copyJsonBtn');
-    const statusLine = document.getElementById('statusLine');
-    const progressBars = document.getElementById('progressBars');
-    const sceneCounter = document.getElementById('sceneCounter');
-    const sceneContent = document.getElementById('sceneContent');
-    const footerNote = document.getElementById('footerNote');
-
-    function buildScenesForTopic(topic) {
-      const cleanTopic = (topic || "ANG BAG-ONG PANAHON SA VIDEO EDITING").trim();
-      const isDefaultTopic = cleanTopic.toUpperCase() === "ANG BAG-ONG PANAHON SA VIDEO EDITING";
-
-      if (isDefaultTopic) {
-        return [
-          {
-            tag: "SCENE 1 • HOOK",
-            titleBefore: "Lahi Na Ang Dagan Sa ",
-            titleAccent: "Video Editing Karon",
-            stat1Num: "NEW ERA",
-            stat1Label: "Mas Gaan & Klaro",
-            stat2Num: "9:16",
-            stat2Label: "Vertical Format",
-            line: "Kabalo ba ka... nga ang paghimo og video karon... lahi na kaayo kaysa sauna? Dili na kinahanglan nga lisod ug bug-at... para makahimo og nindot nga output.",
-            footer: cleanTopic.toUpperCase()
-          },
-          {
-            tag: "SCENE 2 • SAUNA VS KARON",
-            titleBefore: "Gikan Sa Bug-at Ngadto Sa ",
-            titleAccent: "Mas Paspas Nga Dagan",
-            stat1Num: "OLD WAY",
-            stat1Label: "Bug-at nga Setup",
-            stat2Num: "NOW",
-            stat2Label: "Smart Workflows",
-            line: "Sauna... mag-agad pa ta sa mahal nga computer... daghang software... ug taas nga oras sa pag-edit. Apan karon... naa nay mga bag-ong tools... ug mas paspas nga paagi sa pag-organize sa mga eksena.",
-            footer: "SAUNA VS KARON • VIDEO WORKFLOW"
-          },
-          {
-            tag: "SCENE 3 • TINGOG UG ISTORYA",
-            titleBefore: "Kusog Nga ",
-            titleAccent: "Istorya Ug Tingog",
-            stat1Num: "VOICE",
-            stat1Label: "Klaro nga Pacing",
-            stat2Num: "STORY",
-            stat2Label: "Makapapaminaw",
-            line: "Ang tinood nga kusog sa video... dili ra sa epekto... kundili sa klaro nga istorya ug tingog nga makapapaminaw. Kung nindot ang pagkahan-ay sa script... mas dali masabtan ang matag segundo.",
-            footer: "STORYTELLING FIRST • PEELINGBLOGGER"
-          },
-          {
-            tag: "SCENE 4 • ANDROID WORKFLOW",
-            titleBefore: "Bisan Phone Ra Ang Gamit, ",
-            titleAccent: "Madiskartehan Na",
-            stat1Num: "ANDROID",
-            stat1Label: "Mobile Ready",
-            stat2Num: "BROWSER",
-            stat2Label: "Instant Preview",
-            line: "Bisag Android phone ra ang imong gamit... pwede na ka mag-andam og script... mag-generate og voiceover... ug mag-preview og mga visual scenes sa browser. Ang importante... kabalo ka sa imong dagan.",
-            footer: "MOBILE CREATOR SETUP • 9:16"
-          },
-          {
-            tag: "SCENE 5 • KREATIBIDAD",
-            titleBefore: "Teknolohiya Tabang Ra, ",
-            titleAccent: "Ideya Ang Magdala",
-            stat1Num: "IDEA",
-            stat1Label: "Imong Diskarte",
-            stat2Num: "CRAFT",
-            stat2Label: "Tinud-anay nga Estilo",
-            line: "Ang teknolohiya... tabang lang na. Ang imong ideya... ang imong diskarte... ug ang imong pagkamatinud-anon sa imong content... mao gyud ang magdala sa kalainan.",
-            footer: "CREATIVE DIRECTION • ORIGINAL VOICE"
-          },
-          {
-            tag: "SCENE 6 • OUTRO",
-            titleBefore: "Kini Ang ",
-            titleAccent: "PeelingBlogger",
-            stat1Num: "OPEN ERA",
-            stat1Label: "Bag-ong Kahigayunan",
-            stat2Num: "PEELINGBLOGGER",
-            stat2Label: "Brought To Life",
-            line: "Mao ni ang bag-ong panahon sa video editing. Mas bukas... mas paspas... ug mas daghan og kahigayunan para sa mga creators. Kini ang PeelingBlogger... creative ideas, brought to life.",
-            footer: "PEELINGBLOGGER • CREATIVE IDEAS BROUGHT TO LIFE"
-          }
-        ];
-      }
-
-      return [
-        {
-          tag: "SCENE 1 • HOOK",
-          titleBefore: "Unang Silip Sa ",
-          titleAccent: cleanTopic,
-          stat1Num: "01",
-          stat1Label: "Opening Hook",
-          stat2Num: "9:16",
-          stat2Label: "Vertical Reel",
-          line: `Magsugod ta sa klaro nga hook para sa "${cleanTopic}" aron makuha dayon ang atensyon sa viewers.`,
-          footer: cleanTopic.toUpperCase()
-        },
-        {
-          tag: "SCENE 2 • CONTEXT",
-          titleBefore: "Ngano Nga Importante Ang ",
-          titleAccent: "Kini Nga Topic",
-          stat1Num: "02",
-          stat1Label: "Core Context",
-          stat2Num: "PACING",
-          stat2Label: "Clear Flow",
-          line: `I-latag ang sukaranan ug kausaban sa "${cleanTopic}" para masabtan dayon ang dagan sa istorya.`,
-          footer: "STORY CONTEXT • PEELINGBLOGGER"
-        },
-        {
-          tag: "SCENE 3 • KEY POINT",
-          titleBefore: "Pangunahing Punto Sa ",
-          titleAccent: "Imong Istorya",
-          stat1Num: "03",
-          stat1Label: "Key Insight",
-          stat2Num: "VISUALS",
-          stat2Label: "Scene Sync",
-          line: `I-highlight ang pinaka-importante nga punto sa "${cleanTopic}" nga mo-bagay sa imong narration.`,
-          footer: "KEY INSIGHT • MOTION STAGE"
-        },
-        {
-          tag: "SCENE 4 • PRACTICAL STEP",
-          titleBefore: "Unsaon Ni Pag-Apply Sa ",
-          titleAccent: "Adlaw-Adlaw",
-          stat1Num: "04",
-          stat1Label: "Action Step",
-          stat2Num: "SIMPLE",
-          stat2Label: "Repeatable",
-          line: `Ipakita kung unsaon pag-apply ang "${cleanTopic}" sa aktwal nga workflow nga dali sundon.`,
-          footer: "PRACTICAL WORKFLOW • 9:16"
-        },
-        {
-          tag: "SCENE 5 • TAKEAWAY",
-          titleBefore: "Ang Labing Dakong ",
-          titleAccent: "Pahinumdom",
-          stat1Num: "05",
-          stat1Label: "Takeaway",
-          stat2Num: "VOICE",
-          stat2Label: "Authentic Tone",
-          line: `Pahinumdoman ang viewers sa pinaka-mabulokon nga mensahe gikan sa "${cleanTopic}".`,
-          footer: "CORE TAKEAWAY • PEELINGBLOGGER"
-        },
-        {
-          tag: "SCENE 6 • OUTRO",
-          titleBefore: "Padayon Sa Paghimo Uban Sa ",
-          titleAccent: "PeelingBlogger",
-          stat1Num: "06",
-          stat1Label: "Closing",
-          stat2Num: "PEELINGBLOGGER",
-          stat2Label: "Brought To Life",
-          line: `Tapuson ang video sa "${cleanTopic}" uban ang klaro nga pagtapos gikan sa PeelingBlogger.`,
-          footer: "PEELINGBLOGGER • CREATIVE IDEAS BROUGHT TO LIFE"
-        }
-      ];
-    }
-
-    function renderBars() {
-      progressBars.innerHTML = '';
-      scenes.forEach((_, idx) => {
-        const track = document.createElement('div');
-        track.className = 'bar-track';
-        const fill = document.createElement('div');
-        fill.className = 'bar-fill';
-        fill.style.width = idx <= currentScene ? '100%' : '0%';
-        if (idx > currentScene) fill.style.opacity = '0.2';
-        track.appendChild(fill);
-        progressBars.appendChild(track);
-      });
-    }
-
-    function renderScene() {
-      const sc = scenes[currentScene];
-      sceneCounter.textContent = `SCENE ${currentScene + 1} / ${scenes.length}`;
-      footerNote.textContent = sc.footer;
-
-      sceneContent.innerHTML = `
-        <div class="scene-badge">${sc.tag}</div>
-        <h2 class="scene-title">${sc.titleBefore}<span>${sc.titleAccent}</span></h2>
-        <div class="stats-row">
-          <div class="stat-box">
-            <div class="stat-num">${sc.stat1Num}</div>
-            <div class="stat-label">${sc.stat1Label}</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-num">${sc.stat2Num}</div>
-            <div class="stat-label">${sc.stat2Label}</div>
-          </div>
-        </div>
-        <div class="narration-card">
-          <div class="narration-label">VOICEOVER / NARRATION</div>
-          <p class="narration-text">“${sc.line}”</p>
-        </div>
-      `;
-      renderBars();
-    }
-
-    function goToScene(index) {
-      currentScene = (index + scenes.length) % scenes.length;
-      renderScene();
-    }
-
-    function stopAutoPlay() {
-      if (autoTimer) {
-        clearInterval(autoTimer);
-        autoTimer = null;
-      }
-      autoBtn.textContent = "⏯ AUTO: OFF";
-    }
-
-    function toggleAutoPlay() {
-      if (autoTimer) {
-        stopAutoPlay();
-        statusLine.textContent = "Auto-advance stopped";
-        return;
-      }
-      autoBtn.textContent = "⏸ AUTO: ON";
-      statusLine.textContent = "Auto-advancing scenes every 7s...";
-      if (voicePlayer.src) {
-        voicePlayer.play().catch(() => {});
-      }
-      autoTimer = setInterval(() => {
-        if (currentScene < scenes.length - 1) {
-          goToScene(currentScene + 1);
-        } else {
-          stopAutoPlay();
-          statusLine.textContent = "Finished all 6 scenes";
-        }
-      }, 7000);
-    }
-
-    document.querySelectorAll('.pill-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const t = THEMES[btn.dataset.theme];
-        document.documentElement.style.setProperty('--accent', t.accent);
-        document.documentElement.style.setProperty('--accent-soft', t.soft);
-        document.documentElement.style.setProperty('--accent-glow', t.glow);
-      });
-    });
-
-    buildBtn.addEventListener('click', () => {
-      
+  <section class="preview-wrap">
+    <div class="preview-head"><span>LIVE REEL PREVIEW</span><span class="pill">1080 × 1920 • 9:16</span></div>
+    <div class="stage" id="stage">
+      <div class="grid"></div><div class="orb"></div>
+      <div>
+        <div class="topline"><span class="brand">PEELINGBLOGGER</span><span id="counter">SCENE 1 / 4</span></div>
+        <div class="progress" id="progress"></div>
+      </div>
+      <div class="content" id="content"></div>
+      <div class="mascot-slot" id="mascotSlot">MASCOT<br>V5 IMAGE</div>
+      <div class="footer" id="footer">FOLLOW • LIKE • SHARE • BOOKMARK</div>
+    </div>
+    <div class="preview-controls">
+      <button id="prev2">◀ PREV</button><button class="primary" id="next2">NEXT SCENE</button><button id="replay">REPLAY</button>
+    </div>
+  </section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let scenes=[],index=0,timer=null,mascotUrl=null;
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function splitScript(text){
+  return text.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+}
+function makeScenes(){
+  const topic=$('topic').value.trim()||'PEELINGBLOGGER EXPLAINER';
+  const parts=splitScript($('script').value);
+  if(!parts.length){$('status').textContent='Palihog butangi og narration script.';return;}
+  scenes=parts.map((line,i)=>({
+    number:i+1,
+    tag:['HOOK','CONTEXT','KEY POINT','TAKEAWAY','OUTRO'][Math.min(i,4)]||'SCENE',
+    title:i===0?topic:(line.split(/[.!?]/)[0].slice(0,58)||topic),
+    narration:line,
+    footer:'PEELINGBLOGGER • '+topic.toUpperCase()
+  }));
+  index=0;render();
+  $('status').textContent=`Nahimo ang ${scenes.length} scenes gikan sa imong paragraphs.`;
+}
+function render(){
+  if(!scenes.length)return;
+  const s=scenes[index];
+  $('counter').textContent=`SCENE ${index+1} / ${scenes.length}`;
+  $('progress').innerHTML=scenes.map((_,i)=>`<i class="${i<=index?'done':''}"></i>`).join('');
+  $('content').innerHTML=`<div class="tag">${escapeHTML(s.tag)} • ${String(index+1).padStart(2,'0')}</div>
+    <h2 class="title">${escapeHTML(s.title)}</h2>
+    <div class="caption"><span class="typed" id="typed"></span></div>
+    <div class="stats"><div class="stat"><b>${String(index+1).padStart(2,'0')}</b><small>SCENE</small></div><div class="stat"><b>9:16</b><small>VERTICAL REEL</small></div></div>`;
+  $('footer').textContent=s.footer;
+  typeCaption(s.narration);
+}
+let typingTimer=null;
+function typeCaption(text){
+  clearInterval(typingTimer);let n=0;const target=$('typed');target.textContent='';
+  typingTimer=setInterval(()=>{n=Math.min(n+3,text.length);target.textContent=text.slice(0,n);if(n>=text.length)clearInterval(typingTimer);},18);
+}
+function go(n){if(!scenes.length)return;index=(n+scenes.length)%scenes.length;render();}
+function stopAuto(){clearInterval(timer);timer=null;$('auto').textContent='AUTO: OFF';}
+function toggleAuto(){if(timer){stopAuto();return;}$('auto').textContent='AUTO: ON';timer=setInterval(()=>{if(index<scenes.length-1)go(index+1);else stopAuto();},7000);}
+function setTheme(){
+  const v=$('theme').value,root=document.documentElement;
+  if(v==='dark'){root.style.setProperty('--paper','#101722');root.style.setProperty('--ink','#fff');root.style.setProperty('--line','rgba(255,255,255,.16)');root.style.setProperty('--sky','#245d7c');}
+  else if(v==='cream'){root.style.setProperty('--paper','#f7f1e5');root.style.setProperty('--ink','#20232a');root.style.setProperty('--line','rgba(24,32,43,.13)');root.style.setProperty('--sky','#b9d9e8');}
+  else{root.style.setProperty('--paper','#f7f8fa');root.style.setProperty('--ink','#18202b');root.style.setProperty('--line','rgba(24,32,43,.13)');root.style.setProperty('--sky','#75c9f2');}
+}
+function saveFile(name,content,type){const blob=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);}
+$('build').onclick=makeScenes;
+$('prev').onclick=$('prev2').onclick=()=>go(index-1);
+$('next').onclick=$('next2').onclick=()=>go(index+1);
+$('auto').onclick=toggleAuto;
+$('replay').onclick=()=>{render();};
+$('theme').onchange=setTheme;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(scenes,null,2));$('status').textContent='Scene JSON copied.';}catch(e){$('status').textContent='Copy unavailable. Gamita ang Download JSON.';}};
+$('exportJson').onclick=()=>saveFile('peelingblogger-scenes.json',JSON.stringify({topic:$('topic').value,scenes},null,2),'application/json');
+$('download').onclick=()=>saveFile('peelingblogger-v5-studio.html','<!DOCTYPE html>\n'+document.documentElement.outerHTML,'text/html');
+$('mascot').onchange=e=>{const f=e.target.files[0];if(!f)return;if(mascotUrl)URL.revokeObjectURL(mascotUrl);mascotUrl=URL.createObjectURL(f);$('mascotSlot').innerHTML='';const img=document.createElement('img');img.src=mascotUrl;img.alt='Uploaded PeelingBlogger mascot';$('mascotSlot').appendChild(img);};
+makeScenes();setTheme();
+</script>
+</body>
+</html>
