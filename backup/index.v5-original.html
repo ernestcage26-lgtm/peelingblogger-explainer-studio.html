@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ceb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PeelingBlogger V5 — Automatic HTML Studio</title>
+<style>
+:root{
+  --orange:#ff6b00;--sky:#75c9f2;--gray:#687386;--paper:#f7f5ef;
+  --ink:#18202b;--white:#fff;--line:rgba(24,32,43,.13);
+  --accent:var(--orange);--accent-soft:rgba(255,107,0,.13);
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e9edf1;color:var(--ink);font-family:Inter,Arial,sans-serif}
+.app{max-width:1180px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(280px,390px) 1fr;gap:18px}
+.panel,.preview-wrap{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(22,34,50,.07)}
+h1{font-size:19px;margin:0 0 5px;letter-spacing:.5px}
+.sub{font-size:12px;color:var(--gray);margin-bottom:18px}
+label{display:block;font-size:12px;font-weight:800;margin:13px 0 6px}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fbfcfd;color:var(--ink);font:inherit;font-size:13px}
+textarea{min-height:155px;resize:vertical;line-height:1.5}
+button{border:0;border-radius:11px;padding:11px 13px;font-weight:800;font-size:12px;cursor:pointer;background:#edf1f5;color:var(--ink)}
+button.primary{background:var(--orange);color:white}
+button:active{transform:scale(.98)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.actions.three{grid-template-columns:repeat(3,1fr)}
+.hint{font-size:11px;color:var(--gray);line-height:1.5;margin-top:8px}
+.status{font-size:11px;color:#536173;margin-top:12px;min-height:16px}
+.preview-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.preview-head{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;letter-spacing:1px}
+.pill{padding:6px 9px;border-radius:99px;background:var(--accent-soft);color:var(--orange)}
+.stage{width:min(100%,430px);aspect-ratio:9/16;position:relative;overflow:hidden;border-radius:24px;background:var(--paper);border:1px solid #d9dce1;padding:6%;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
+.grid{position:absolute;inset:0;z-index:-2;background-image:linear-gradient(rgba(75,100,125,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(75,100,125,.075) 1px,transparent 1px);background-size:34px 34px;animation:gridMove 18s linear infinite}
+@keyframes gridMove{to{background-position:34px 34px}}
+.orb{position:absolute;width:65%;aspect-ratio:1;border-radius:50%;background:var(--sky);filter:blur(65px);opacity:.35;right:-20%;top:12%;z-index:-1;animation:float 7s ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(-24px,30px) scale(1.15)}}
+.topline{display:flex;justify-content:space-between;gap:10px;font-size:10px;font-weight:900;letter-spacing:1px;color:#526071}
+.brand{color:var(--orange)}
+.progress{display:flex;gap:5px;margin-top:12px}
+.progress i{height:4px;flex:1;border-radius:9px;background:#d9dee5}
+.progress i.done{background:var(--accent)}
+.content{margin:auto 0;animation:enter .45s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.tag{display:inline-block;padding:6px 10px;border-radius:99px;background:var(--accent-soft);color:var(--orange);font-size:10px;font-weight:900;letter-spacing:1px;margin-bottom:16px}
+.title{font-size:clamp(27px,5vw,43px);line-height:1.04;letter-spacing:-1.4px;font-weight:950;margin:0 0 16px;overflow-wrap:anywhere}
+.title em{font-style:normal;color:var(--orange)}
+.caption{font-size:clamp(14px,2.3vw,18px);line-height:1.48;background:rgba(255,255,255,.84);border:1px solid rgba(24,32,43,.1);border-left:4px solid var(--orange);border-radius:13px;padding:14px;box-shadow:0 8px 24px rgba(24,32,43,.07)}
+.caption .typed{display:inline}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.stat{background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stat b{display:block;color:var(--orange);font-size:15px}
+.stat small{font-size:9px;color:var(--gray);font-weight:800;letter-spacing:.7px}
+.mascot-slot{position:absolute;right:6%;bottom:15%;width:24%;min-width:68px;max-width:110px;aspect-ratio:3/4;border:1px dashed rgba(24,32,43,.28);border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:7px;font-size:9px;color:#596579;background:rgba(255,255,255,.52);overflow:hidden}
+.mascot-slot img{width:100%;height:100%;object-fit:contain}
+.footer{font-size:9px;font-weight:900;letter-spacing:1px;color:#657184;text-align:center;overflow-wrap:anywhere}
+.preview-controls{width:min(100%,430px);display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px}
+@media(max-width:760px){.app{grid-template-columns:1fr;padding:10px}.panel{order:1}.preview-wrap{order:2}.stage{width:min(100%,360px)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="panel">
+    <h1>PEELINGBLOGGER V5 STUDIO</h1>
+    <div class="sub">Automatic script-to-scenes • 9:16 vertical preview</div>
+
+    <label for="topic">VIDEO TOPIC</label>
+    <input id="topic" value="NEW YEAR: SAUNA UG KARON" placeholder="Ibutang ang topic">
+
+    <label for="script">NARRATION SCRIPT</label>
+    <textarea id="script" placeholder="I-paste ang imong narration. Bulaga ang mga paragraph aron mahimong separate scenes.">Sa una, simple ra kaayo ang pagsaulog sa New Year. Magtapok ang pamilya, mag-andam og pagkaon, ug maghulat sa alas dose.
+
+Karon, lahi na ang dagan. Naa nay countdown sa cellphone, livestream, videos, ug daghang digital nga paagi sa pagselebrar.
+
+Pero bisan pa sa kausaban sa panahon, importante gihapon ang panaghiusa sa pamilya ug ang paglaum sa bag-ong tuig.
+
+PeelingBlogger ErnestRuelanCage — Follow, Like, Share, and Bookmark.</textarea>
+
+    <label for="theme">DESIGN THEME</label>
+    <select id="theme">
+      <option value="orange">Orange • White • Gray • Sky Blue</option>
+      <option value="cream">Cream • Orange Editorial</option>
+      <option value="dark">Dark • Orange Studio</option>
+    </select>
+
+    <label for="mascot">MASCOT IMAGE (optional)</label>
+    <input id="mascot" type="file" accept="image/*">
+    <div class="hint">I-upload ang imong approved Mascot Explainer V5 image. Kini nga file gigamit lang sa local preview.</div>
+
+    <div class="actions">
+      <button class="primary" id="build">GENERATE SCENES</button>
+      <button id="copy">COPY SCENE JSON</button>
+      <button id="download">DOWNLOAD HTML</button>
+      <button id="exportJson">DOWNLOAD JSON</button>
+    </div>
+    <div class="actions three">
+      <button id="prev">◀ PREV</button>
+      <button id="auto">AUTO: OFF</button>
+      <button id="next">NEXT ▶</button>
+    </div>
+    <div class="status" id="status">Ready. I-edit ang topic ug narration, dayon Generate Scenes.</div>
+    <div class="hint"><b>Note:</b> Kini nga version adunay local scene generation ug preview. Dili pa kini konektado sa external AI API, voice service, o MP4 renderer. GitHub Actions mahimong gamiton sa build/publish workflow; kinahanglan lahi nga secure backend kung magdugang og AI API.</div>
+  </section>
+
+  <section class="preview-wrap">
+    <div class="preview-head"><span>LIVE REEL PREVIEW</span><span class="pill">1080 × 1920 • 9:16</span></div>
+    <div class="stage" id="stage">
+      <div class="grid"></div><div class="orb"></div>
+      <div>
+        <div class="topline"><span class="brand">PEELINGBLOGGER</span><span id="counter">SCENE 1 / 4</span></div>
+        <div class="progress" id="progress"></div>
+      </div>
+      <div class="content" id="content"></div>
+      <div class="mascot-slot" id="mascotSlot">MASCOT<br>V5 IMAGE</div>
+      <div class="footer" id="footer">FOLLOW • LIKE • SHARE • BOOKMARK</div>
+    </div>
+    <div class="preview-controls">
+      <button id="prev2">◀ PREV</button><button class="primary" id="next2">NEXT SCENE</button><button id="replay">REPLAY</button>
+    </div>
+  </section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let scenes=[],index=0,timer=null,mascotUrl=null;
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function splitScript(text){
+  return text.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+}
+function makeScenes(){
+  const topic=$('topic').value.trim()||'PEELINGBLOGGER EXPLAINER';
+  const parts=splitScript($('script').value);
+  if(!parts.length){$('status').textContent='Palihog butangi og narration script.';return;}
+  scenes=parts.map((line,i)=>({
+    number:i+1,
+    tag:['HOOK','CONTEXT','KEY POINT','TAKEAWAY','OUTRO'][Math.min(i,4)]||'SCENE',
+    title:i===0?topic:(line.split(/[.!?]/)[0].slice(0,58)||topic),
+    narration:line,
+    footer:'PEELINGBLOGGER • '+topic.toUpperCase()
+  }));
+  index=0;render();
+  $('status').textContent=`Nahimo ang ${scenes.length} scenes gikan sa imong paragraphs.`;
+}
+function render(){
+  if(!scenes.length)return;
+  const s=scenes[index];
+  $('counter').textContent=`SCENE ${index+1} / ${scenes.length}`;
+  $('progress').innerHTML=scenes.map((_,i)=>`<i class="${i<=index?'done':''}"></i>`).join('');
+  $('content').innerHTML=`<div class="tag">${escapeHTML(s.tag)} • ${String(index+1).padStart(2,'0')}</div>
+    <h2 class="title">${escapeHTML(s.title)}</h2>
+    <div class="caption"><span class="typed" id="typed"></span></div>
+    <div class="stats"><div class="stat"><b>${String(index+1).padStart(2,'0')}</b><small>SCENE</small></div><div class="stat"><b>9:16</b><small>VERTICAL REEL</small></div></div>`;
+  $('footer').textContent=s.footer;
+  typeCaption(s.narration);
+}
+let typingTimer=null;
+function typeCaption(text){
+  clearInterval(typingTimer);let n=0;const target=$('typed');target.textContent='';
+  typingTimer=setInterval(()=>{n=Math.min(n+3,text.length);target.textContent=text.slice(0,n);if(n>=text.length)clearInterval(typingTimer);},18);
+}
+function go(n){if(!scenes.length)return;index=(n+scenes.length)%scenes.length;render();}
+function stopAuto(){clearInterval(timer);timer=null;$('auto').textContent='AUTO: OFF';}
+function toggleAuto(){if(timer){stopAuto();return;}$('auto').textContent='AUTO: ON';timer=setInterval(()=>{if(index<scenes.length-1)go(index+1);else stopAuto();},7000);}
+function setTheme(){
+  const v=$('theme').value,root=document.documentElement;
+  if(v==='dark'){root.style.setProperty('--paper','#101722');root.style.setProperty('--ink','#fff');root.style.setProperty('--line','rgba(255,255,255,.16)');root.style.setProperty('--sky','#245d7c');}
+  else if(v==='cream'){root.style.setProperty('--paper','#f7f1e5');root.style.setProperty('--ink','#20232a');root.style.setProperty('--line','rgba(24,32,43,.13)');root.style.setProperty('--sky','#b9d9e8');}
+  else{root.style.setProperty('--paper','#f7f8fa');root.style.setProperty('--ink','#18202b');root.style.setProperty('--line','rgba(24,32,43,.13)');root.style.setProperty('--sky','#75c9f2');}
+}
+function saveFile(name,content,type){const blob=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);}
+$('build').onclick=makeScenes;
+$('prev').onclick=$('prev2').onclick=()=>go(index-1);
+$('next').onclick=$('next2').onclick=()=>go(index+1);
+$('auto').onclick=toggleAuto;
+$('replay').onclick=()=>{render();};
+$('theme').onchange=setTheme;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(scenes,null,2));$('status').textContent='Scene JSON copied.';}catch(e){$('status').textContent='Copy unavailable. Gamita ang Download JSON.';}};
+$('exportJson').onclick=()=>saveFile('peelingblogger-scenes.json',JSON.stringify({topic:$('topic').value,scenes},null,2),'application/json');
+$('download').onclick=()=>saveFile('peelingblogger-v5-studio.html','<!DOCTYPE html>\n'+document.documentElement.outerHTML,'text/html');
+$('mascot').onchange=e=>{const f=e.target.files[0];if(!f)return;if(mascotUrl)URL.revokeObjectURL(mascotUrl);mascotUrl=URL.createObjectURL(f);$('mascotSlot').innerHTML='';const img=document.createElement('img');img.src=mascotUrl;img.alt='Uploaded PeelingBlogger mascot';$('mascotSlot').appendChild(img);};
+makeScenes();setTheme();
+</script>
+</body>
+</html>
