@@ -425,6 +425,7 @@ window.mascot={
   for(const s of P.scenes){const f=await idb('readonly',x=>x.get('audio:'+s.id));if(f)try{await addAudio(s.id,f.blob,f.name);}catch(e){}}
   const m=await idb('readonly',x=>x.get('mascot'));
   if(m)try{await loadSheets(m.pose,m.mouth);}catch(e){}
+  save(); // keep scene ids so stored voiceover matches after a reload
   renderList();show(0);requestAnimationFrame(tick);
   say(mimeType()?'Ready. Export format on this browser: '+(mimeType().startsWith('video/mp4')?'MP4':'WebM'):'Ready. Video export is not supported in this browser.');
   window.ready=true;
