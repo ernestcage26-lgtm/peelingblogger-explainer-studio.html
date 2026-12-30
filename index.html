@@ -113,7 +113,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 /* ---------- storage (stays on this device) ---------- */
 function db(){return new Promise((ok,no)=>{const r=indexedDB.open('pb-studio-v5',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});}
 async function idb(mode,fn){try{const d=await db();return await new Promise((ok,no)=>{const t=d.transaction('files',mode),r=fn(t.objectStore('files'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);});}catch(e){say('This browser could not save files; they last until you close the page.');}}
-function save(){try{localStorage.setItem('pb-v5',JSON.stringify(P));}catch(e){}}
+function save(){const text=JSON.stringify(P);try{localStorage.setItem('pb-v5',text);}catch(e){}idb('readwrite',s=>s.put(text,'project'));}
 
 /* ---------- scenes ---------- */
 function newScene(narration,tag,title){return{id:uid(),tag,title,narration,duration:0,pose:'auto',motion:'float',side:'right',layer:'front',size:100,delay:0};}
@@ -416,7 +416,9 @@ window.mascot={
 (async function init(){
   let fresh=true;
   try{
-    const built=JSON.parse($('embedded').textContent),saved=JSON.parse(localStorage.getItem('pb-v5'));
+    const built=JSON.parse($('embedded').textContent);
+    let text=null;try{text=localStorage.getItem('pb-v5');}catch(e){}
+    const saved=JSON.parse(text||await idb('readonly',x=>x.get('project'))||'null');
     const data=built&&saved?.stamp!==built.stamp?built:saved;
     if(data){apply(data);fresh=false;}
   }catch(e){}
