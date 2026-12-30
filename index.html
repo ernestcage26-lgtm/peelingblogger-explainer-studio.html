@@ -25,6 +25,7 @@ button:disabled{opacity:.45}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
 .hint{font-size:12px;color:var(--gray);line-height:1.45;margin:8px 0 0}
 details{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--white)}
+details details{margin:10px 0 0}.cue{border-top:1px solid var(--line);padding:8px 0}.cue p{margin:0;font-size:13px}.nudge{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px;align-items:end}
 details.on{border:2px solid var(--sky)}
 summary{padding:12px;font-weight:800;font-size:13px;cursor:pointer;overflow-wrap:anywhere}
 .body{padding:0 12px 12px}
@@ -36,7 +37,7 @@ canvas{display:block;width:100%;max-width:360px;margin:auto;aspect-ratio:9/16;bo
 </style>
 </head>
 <body>
-<header><h1>PEELINGBLOGGER V5 STUDIO</h1><small>Script → scenes → voiceover → 9:16 video</small></header>
+<header><h1>PEELINGBLOGGER V5 STUDIO</h1><small>Script → scenes → ElevenLabs voiceover → 9:16 video</small></header>
 <div class="app">
 <main>
   <section class="panel">
@@ -58,7 +59,7 @@ canvas{display:block;width:100%;max-width:360px;margin:auto;aspect-ratio:9/16;bo
   </section>
   <section class="panel">
     <h2>3. Scenes &amp; voiceover</h2>
-    <p class="hint">Tap a scene to edit it. Add one Speechma audio clip per scene.</p>
+    <p class="hint">Make one MP3 or WAV per scene in ElevenLabs, then tap a scene and upload it. The scene length follows the audio.</p>
     <div id="list"></div>
     <div class="row"><button id="add">+ ADD SCENE</button></div>
   </section>
@@ -104,7 +105,7 @@ PeelingBlogger ErnestRuelanCage — Follow, Like, Share, and Bookmark.`;
 let P={topic:'NEW YEAR: SAUNA UG KARON',script:DEFAULT_SCRIPT,split:'paragraph',theme:'cream',words:5,lipsync:false,scenes:[]};
 const audio=new Map();   // scene id -> {buffer,blob,name,start,end,env}
 let poses=null,mouths=null,index=0,sceneStart=performance.now(),playing=false,exporting=false;
-let ac=null,source=null,dest=null,recorder=null,wake=null,videoUrl=null,cancelled=false;
+let single=false,ac=null,source=null,dest=null,recorder=null,wake=null,videoUrl=null,cancelled=false;
 
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const say=t=>{$('status').textContent=t;};
@@ -116,7 +117,7 @@ async function idb(mode,fn){try{const d=await db();return await new Promise((ok,
 function save(){const text=JSON.stringify(P);try{localStorage.setItem('pb-v5',text);}catch(e){}idb('readwrite',s=>s.put(text,'project'));}
 
 /* ---------- scenes ---------- */
-function newScene(narration,tag,title){return{id:uid(),tag,title,narration,duration:0,pose:'auto',motion:'float',side:'right',layer:'front',size:100,delay:0};}
+function newScene(narration,tag,title){return{id:uid(),tag,title,narration,duration:0,pose:'auto',motion:'float',side:'right',layer:'front',size:100,delay:0,timing:null};}
 function splitScript(text,mode){
   const paras=text.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
   return mode==='sentence'?paras.flatMap(p=>(p.match(/[^.!?…]+[.!?…]*["”')]*\s*/g)||[p]).map(s=>s.trim()).filter(Boolean)):paras;
@@ -133,15 +134,28 @@ function generate(){
 }
 function clearAudio(){for(const id of audio.keys())idb('readwrite',s=>s.delete('audio:'+id));audio.clear();}
 function estimate(s){return clamp(s.narration.split(/\s+/).filter(Boolean).length/2.4+.8,2.5,60);}
-function durationOf(s){const a=audio.get(s.id);return a?a.buffer.duration+.35:(s.duration>0?s.duration:estimate(s));}
+function durationOf(s){const a=audio.get(s.id);return a?a.buffer.duration:(s.duration>0?s.duration:estimate(s));}
 
 /* ---------- captions: estimated from text length, not speech recognition ---------- */
-function captions(s){
+function autoCaptions(s){
   const groups=[];
   for(const piece of s.narration.split('|')){const w=piece.split(/\s+/).filter(Boolean);for(let i=0;i<w.length;i+=+P.words)groups.push(w.slice(i,i+ +P.words).join(' '));}
   const a=audio.get(s.id),from=a?a.start:.15,to=a?a.end:durationOf(s)-.15;
   const total=groups.reduce((n,x)=>n+x.length,0)||1;let t=from+Number(s.delay||0);
   return groups.map(text=>{const d=(to-from)*text.length/total,c={text,start:t,end:t+d};t+=d;return c;});
+}
+const cueKey=list=>list.map(c=>c.text).join('\n');
+function captions(s){
+  const list=autoCaptions(s),m=s.timing;
+  if(!m||m.key!==cueKey(list))return list; // text changed: fall back to automatic
+  const shift=Number(s.delay||0),d=durationOf(s);
+  return list.map((c,i)=>({text:c.text,start:clamp(m.times[i][0]+shift,0,d),end:clamp(m.times[i][1]+shift,0,d)}));
+}
+function setCue(s,i,edge,value){
+  const d=durationOf(s),list=captions(s),times=list.map(c=>[c.start,c.end]),t=times[i];
+  t[edge]=clamp(value,0,d);
+  if(edge===0)t[1]=clamp(Math.max(t[1],t[0]+.1),0,d);else t[0]=clamp(Math.min(t[0],t[1]-.1),0,d);
+  s.timing={key:cueKey(list),times:times.map(x=>x.map(v=>Math.round(v*100)/100))};s.delay=0;
 }
 
 /* ---------- audio ---------- */
@@ -283,17 +297,18 @@ function elapsed(){return playing?ac.currentTime-audioStart:(performance.now()-s
 function tick(){
   let t=elapsed();
   if(playing&&P.scenes[index]&&t>=durationOf(P.scenes[index])){
-    if(index<P.scenes.length-1){startScene(index+1);t=0;}else{finish();t=elapsed();}
+    if(!single&&index<P.scenes.length-1){startScene(index+1);t=0;}else{finish();t=elapsed();}
   }
+  if(playing&&single)say('Scene time: '+t.toFixed(1)+' s');
   draw(t);requestAnimationFrame(tick);
 }
 async function play(){
   if(!P.scenes.length)return say('Add a scene first.');
-  await context().resume();playing=true;$('play').textContent='■ STOP';startScene(index===P.scenes.length-1&&!exporting?0:index);
+  await context().resume();playing=true;$('play').textContent='■ STOP';startScene(!single&&index===P.scenes.length-1&&!exporting?0:index);
 }
 function stop(){
   if(exporting)return cancelExport();
-  playing=false;stopSound();$('play').textContent='▶ PLAY';sceneStart=performance.now()-1000;
+  playing=false;single=false;stopSound();$('play').textContent='▶ PLAY';sceneStart=performance.now()-1000;
 }
 function finish(){
   if(exporting){playing=false;stopSound();if(recorder&&recorder.state!=='inactive')recorder.stop();}
@@ -315,7 +330,7 @@ async function exportVideo(){
   // a silent source keeps the audio track running between clips
   const hush=ac.createConstantSource(),zero=ac.createGain();zero.gain.value=0;hush.connect(zero).connect(dest);hush.start();
   const chunks=[];
-  try{recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8000000,audioBitsPerSecond:128000});}
+  try{recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8000000,audioBitsPerSecond:256000});}
   catch(e){exporting=false;lock(false);return say('Recording failed to start: '+e.message);}
   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
   recorder.onstop=()=>{
@@ -348,21 +363,48 @@ function renderList(open){
     const field=(label,key,control,options)=>{
       if(options){for(const[v,t]of options)control.append(el('option',{value:v,textContent:t}));}
       control.value=s[key];control.setAttribute('aria-label',label);
-      control.oninput=()=>{stop();s[key]=control.type==='number'||control.type==='range'?Number(control.value):control.value;show(i);title();save();};
+      control.oninput=()=>{stop();s[key]=control.type==='number'||control.type==='range'?Number(control.value):control.value;show(i);title();save();if((key==='narration'||key==='delay')&&timing.open)cueRows();};
       return el('div',{},el('label',{textContent:label}),control);
     };
-    const file=el('input',{type:'file',accept:'audio/*'});
-    file.onchange=async()=>{const f=file.files[0];if(!f)return;stop();
-      try{await addAudio(s.id,f,f.name);await idb('readwrite',x=>x.put({blob:f,name:f.name},'audio:'+s.id));renderList(s.id);show(i);say('Voiceover added to scene '+(i+1)+'.');}
-      catch(e){say('Could not read that audio file. Try MP3 or WAV.');}};
+    const file=el('input',{type:'file',accept:'.mp3,.wav,audio/mpeg,audio/wav,audio/x-wav'});
+    file.onchange=async()=>{const f=file.files[0];if(!f)return;
+      if(!/\.(mp3|wav)$/i.test(f.name)&&!/^audio\/(mpeg|mp3|wav|x-wav|wave)$/.test(f.type))return say('Please choose an MP3 or WAV file.');
+      stop();
+      try{await addAudio(s.id,f,f.name);s.timing=null;s.delay=0;save();await idb('readwrite',x=>x.put({blob:f,name:f.name},'audio:'+s.id));renderList(s.id);show(i);say('Voiceover added to scene '+(i+1)+'.');}
+      catch(e){say('Could not read that audio file. Download it again from ElevenLabs.');}};
     const btn=(text,fn,off)=>el('button',{type:'button',textContent:text,onclick:fn,disabled:!!off});
     const redo=(at,id)=>{renderList(id);show(at);save();};
     const move=step=>{stop();[P.scenes[i],P.scenes[i+step]]=[P.scenes[i+step],P.scenes[i]];redo(i+step,s.id);};
+    const copy=btn('COPY NARRATION FOR ELEVENLABS',async()=>{const text=s.narration.replace(/\s*\|\s*/g,' ').trim();
+      try{await navigator.clipboard.writeText(text);say('Narration copied. Paste it into ElevenLabs.');}catch(e){say('Copy is not available here. Select the narration text and copy it.');}});
+    const rows=el('div'),timing=el('details',{},el('summary',{textContent:'Caption timing'}),el('div',{className:'body'},
+      el('div',{className:'row'},
+        btn('▶ PLAY THIS SCENE',()=>{if(playing)return stop();show(i);single=true;play();}),
+        btn('RESET TO AUTO',()=>{stop();s.timing=null;s.delay=0;body.querySelector('[aria-label="Caption delay (s)"]').value=0;save();cueRows();})),
+      rows));
+    const preview=at=>{show(i);sceneStart=performance.now()-at*1000;};
+    function cueRows(){
+      rows.textContent='';
+      captions(s).forEach((c,n)=>{
+        const box=el('div',{className:'cue'},el('p',{textContent:c.text}));
+        ['Start','End'].forEach((name,edge)=>{
+          const input=el('input',{type:'number',step:.1,min:0,inputMode:'decimal'});input.setAttribute('aria-label',`${name} of caption ${n+1}`);
+          const read=()=>{const q=captions(s)[n];return edge?q.end:q.start;};
+          const set=v=>{stop();setCue(s,n,edge,v);body.querySelector('[aria-label="Caption delay (s)"]').value=0;save();
+            const all=captions(s);rows.querySelectorAll('input').forEach((x,k)=>{x.value=(k%2?all[k>>1].end:all[k>>1].start).toFixed(2);});preview(all[n].start+.01);};
+          input.value=read().toFixed(2);input.onchange=()=>input.value===''?input.value=read().toFixed(2):set(Number(input.value));
+          box.append(el('label',{textContent:name+' (s)'}),el('div',{className:'nudge'},btn('−',()=>set(read()-.1)),input,btn('+',()=>set(read()+.1))));
+        });
+        rows.append(box);
+      });
+    }
+    timing.ontoggle=()=>{if(timing.open)cueRows();};
     body.append(
       field('Label','tag',el('input')),field('Headline','title',el('input')),field('Narration','narration',el('textarea')),
-      el('div',{},el('label',{textContent:audio.has(s.id)?'Voiceover: '+audio.get(s.id).name:'Voiceover clip'}),file),
+      el('div',{className:'row'},copy),
+      el('div',{},el('label',{textContent:audio.has(s.id)?`Voiceover: ${audio.get(s.id).name} (${audio.get(s.id).buffer.duration.toFixed(2)}s)`:'Voiceover (MP3 or WAV)'}),file),
       el('div',{className:'two'},
-        field('Seconds (0 = auto)','duration',el('input',{type:'number',min:0,max:60,step:.5})),
+        field(audio.has(s.id)?'Seconds (set by audio)':'Seconds (0 = auto)','duration',el('input',{type:'number',min:0,max:60,step:.5,disabled:audio.has(s.id)})),
         field('Caption delay (s)','delay',el('input',{type:'number',min:-3,max:3,step:.1})),
         field('Pose','pose',el('select'),[['auto','Auto'],...POSES.map((p,n)=>[String(n),p])]),
         field('Motion','motion',el('select'),Object.entries(MOTIONS)),
@@ -371,9 +413,10 @@ function renderList(open){
       field('Mascot size (%)','size',el('input',{type:'range',min:50,max:130})),
       el('div',{className:'row'},
         btn('↑ UP',()=>move(-1),i===0),btn('↓ DOWN',()=>move(1),i===P.scenes.length-1),
-        btn('COPY',()=>{stop();const c={...s,id:uid()};P.scenes.splice(i+1,0,c);redo(i+1,c.id);}),
+        btn('DUPLICATE',()=>{stop();const c={...s,id:uid()};P.scenes.splice(i+1,0,c);redo(i+1,c.id);}),
         btn('DELETE',()=>{if(!confirm('Delete this scene?'))return;stop();P.scenes.splice(i,1);audio.delete(s.id);idb('readwrite',x=>x.delete('audio:'+s.id));redo(Math.max(0,i-1));}),
-        btn('REMOVE AUDIO',()=>{stop();audio.delete(s.id);idb('readwrite',x=>x.delete('audio:'+s.id));redo(i,s.id);},!audio.has(s.id)))
+        btn('REMOVE AUDIO',()=>{stop();s.timing=null;audio.delete(s.id);idb('readwrite',x=>x.delete('audio:'+s.id));redo(i,s.id);},!audio.has(s.id))),
+      timing
     );
     list.append(d);
   });
@@ -389,11 +432,11 @@ function apply(data){
   const keep=(v,list,d)=>list.includes(v)?v:d;
   P={topic:String(data.topic??''),script:String(data.script??''),split:keep(data.split,['paragraph','sentence'],'paragraph'),theme:keep(data.theme,Object.keys(THEMES),'cream'),words:keep(Number(data.words),[3,5,7],5),lipsync:!!data.lipsync,
     stamp:String(data.stamp??''),
-    scenes:data.scenes.map(s=>{const n=newScene(String(s.narration??''),String(s.tag??'SCENE'),String(s.title??''));return{...n,id:typeof s.id==='string'?s.id:n.id,duration:Number(s.duration)||0,delay:Number(s.delay)||0,size:clamp(Number(s.size)||100,50,130),pose:keep(String(s.pose),['auto','0','1','2','3','4','5'],'auto'),motion:keep(s.motion,Object.keys(MOTIONS),'float'),side:keep(s.side,['left','center','right'],'right'),layer:keep(s.layer,['front','behind'],'front')};})};
+    scenes:data.scenes.map(s=>{const n=newScene(String(s.narration??''),String(s.tag??'SCENE'),String(s.title??''));const m=s.timing,timing=m&&typeof m.key==='string'&&Array.isArray(m.times)&&m.times.length===m.key.split('\n').length&&m.times.every(t=>Array.isArray(t)&&t.length===2&&t.every(Number.isFinite))?m:null;return{...n,timing,id:typeof s.id==='string'?s.id:n.id,duration:Number(s.duration)||0,delay:Number(s.delay)||0,size:clamp(Number(s.size)||100,50,130),pose:keep(String(s.pose),['auto','0','1','2','3','4','5'],'auto'),motion:keep(s.motion,Object.keys(MOTIONS),'float'),side:keep(s.side,['left','center','right'],'right'),layer:keep(s.layer,['front','behind'],'front')};})};
 }
 function sync(){for(const k of['topic','script','split','theme','words'])$(k).value=P[k];$('lipsync').checked=P.lipsync;}
 
-for(const k of['topic','script','split','theme','words'])$(k).oninput=()=>{P[k]=$(k).value;save();};
+for(const k of['topic','script','split','theme','words'])$(k).oninput=()=>{P[k]=$(k).value;save();if(k==='words')renderList();};
 $('lipsync').onchange=()=>{P.lipsync=$('lipsync').checked;save();};
 $('build').onclick=generate;
 $('add').onclick=()=>{stop();const s=newScene('Isulat dinhi ang narration.','SCENE','BAG-ONG SCENE');P.scenes.push(s);renderList(s.id);show(P.scenes.length-1);save();};
