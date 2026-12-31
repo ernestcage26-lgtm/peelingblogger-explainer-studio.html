@@ -3,180 +3,144 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PeelingBlogger V5 — Automatic HTML Studio</title>
+<title>PeelingBlogger Studio V2</title>
 <style>
-:root{
-  --orange:#ff6b00;--sky:#75c9f2;--gray:#687386;--paper:#f7f5ef;
-  --ink:#18202b;--white:#fff;--line:rgba(24,32,43,.13);
-  --accent:var(--orange);--accent-soft:rgba(255,107,0,.13);
-}
-*{box-sizing:border-box}
-body{margin:0;background:#e9edf1;color:var(--ink);font-family:Inter,Arial,sans-serif}
-.app{max-width:1180px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(280px,390px) 1fr;gap:18px}
-.panel,.preview-wrap{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(22,34,50,.07)}
-h1{font-size:19px;margin:0 0 5px;letter-spacing:.5px}
-.sub{font-size:12px;color:var(--gray);margin-bottom:18px}
-label{display:block;font-size:12px;font-weight:800;margin:13px 0 6px}
-input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fbfcfd;color:var(--ink);font:inherit;font-size:13px}
-textarea{min-height:155px;resize:vertical;line-height:1.5}
-button{border:0;border-radius:11px;padding:11px 13px;font-weight:800;font-size:12px;cursor:pointer;background:#edf1f5;color:var(--ink)}
-button.primary{background:var(--orange);color:white}
-button:active{transform:scale(.98)}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.actions.three{grid-template-columns:repeat(3,1fr)}
-.hint{font-size:11px;color:var(--gray);line-height:1.5;margin-top:8px}
-.status{font-size:11px;color:#536173;margin-top:12px;min-height:16px}
-.preview-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
-.preview-head{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;letter-spacing:1px}
-.pill{padding:6px 9px;border-radius:99px;background:var(--accent-soft);color:var(--orange)}
-.stage{width:min(100%,430px);aspect-ratio:9/16;position:relative;overflow:hidden;border-radius:24px;background:var(--paper);border:1px solid #d9dce1;padding:6%;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
-.grid{position:absolute;inset:0;z-index:-2;background-image:linear-gradient(rgba(75,100,125,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(75,100,125,.075) 1px,transparent 1px);background-size:34px 34px;animation:gridMove 18s linear infinite}
-@keyframes gridMove{to{background-position:34px 34px}}
-.orb{position:absolute;width:65%;aspect-ratio:1;border-radius:50%;background:var(--sky);filter:blur(65px);opacity:.35;right:-20%;top:12%;z-index:-1;animation:float 7s ease-in-out infinite alternate}
-@keyframes float{to{transform:translate(-24px,30px) scale(1.15)}}
-.topline{display:flex;justify-content:space-between;gap:10px;font-size:10px;font-weight:900;letter-spacing:1px;color:#526071}
-.brand{color:var(--orange)}
-.progress{display:flex;gap:5px;margin-top:12px}
-.progress i{height:4px;flex:1;border-radius:9px;background:#d9dee5}
-.progress i.done{background:var(--accent)}
-.content{margin:auto 0;animation:enter .45s ease both}
-@keyframes enter{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
-.tag{display:inline-block;padding:6px 10px;border-radius:99px;background:var(--accent-soft);color:var(--orange);font-size:10px;font-weight:900;letter-spacing:1px;margin-bottom:16px}
-.title{font-size:clamp(27px,5vw,43px);line-height:1.04;letter-spacing:-1.4px;font-weight:950;margin:0 0 16px;overflow-wrap:anywhere}
-.title em{font-style:normal;color:var(--orange)}
-.caption{font-size:clamp(14px,2.3vw,18px);line-height:1.48;background:rgba(255,255,255,.84);border:1px solid rgba(24,32,43,.1);border-left:4px solid var(--orange);border-radius:13px;padding:14px;box-shadow:0 8px 24px rgba(24,32,43,.07)}
-.caption .typed{display:inline}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-.stat{background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:12px;padding:10px}
-.stat b{display:block;color:var(--orange);font-size:15px}
-.stat small{font-size:9px;color:var(--gray);font-weight:800;letter-spacing:.7px}
-.mascot-slot{position:absolute;right:6%;bottom:15%;width:24%;min-width:68px;max-width:110px;aspect-ratio:3/4;border:1px dashed rgba(24,32,43,.28);border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:7px;font-size:9px;color:#596579;background:rgba(255,255,255,.52);overflow:hidden}
-.mascot-slot img{width:100%;height:100%;object-fit:contain}
-.footer{font-size:9px;font-weight:900;letter-spacing:1px;color:#657184;text-align:center;overflow-wrap:anywhere}
-.preview-controls{width:min(100%,430px);display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px}
-@media(max-width:760px){.app{grid-template-columns:1fr;padding:10px}.panel{order:1}.preview-wrap{order:2}.stage{width:min(100%,360px)}}
+:root{--orange:#ff6b00;--paper:#f7f5ef;--ink:#18202b;--muted:#687386;--line:#dce1e7;--panel:#fff;--soft:#fff2e8}
+*{box-sizing:border-box}body{margin:0;background:#e9edf1;color:var(--ink);font-family:Inter,Arial,sans-serif}
+header{background:#17212d;color:white;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header strong{letter-spacing:.7px}header small{color:#bdc7d2}
+.app{max-width:1400px;margin:auto;padding:12px;display:grid;grid-template-columns:minmax(270px,340px) minmax(300px,1fr);gap:12px}
+.panel,.workspace{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px;box-shadow:0 5px 20px #17212d0b;min-width:0}
+h2{font-size:14px;margin:0 0 10px}h3{font-size:12px;margin:14px 0 7px;color:#394657}
+label{display:block;font-size:11px;font-weight:800;margin:10px 0 5px}
+input,textarea,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fbfcfd;color:var(--ink);font:inherit;font-size:12px}
+textarea{min-height:105px;line-height:1.45;resize:vertical}
+button{border:0;border-radius:9px;padding:9px 11px;font-weight:800;font-size:11px;background:#edf1f5;color:var(--ink);cursor:pointer}
+button.primary{background:var(--orange);color:white}button.dark{background:#263444;color:white}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:7px;align-items:center}.row>*{flex:1;min-width:0}.btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.note{font-size:10px;color:var(--muted);line-height:1.45;margin-top:7px}.status{font-size:11px;color:#435164;padding:8px;background:#f3f6f8;border-radius:8px;margin-top:9px;min-height:34px}
+.workspace{display:flex;flex-direction:column;gap:11px}.preview-area{display:grid;grid-template-columns:minmax(170px,330px) minmax(180px,1fr);gap:12px;align-items:start}
+.preview-shell{background:#202a35;border-radius:13px;padding:10px;display:flex;justify-content:center}
+canvas#preview{width:min(100%,280px);height:auto;aspect-ratio:9/16;background:var(--paper);border-radius:8px;display:block}
+.controls{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.controls button{flex:1}
+.info{background:#f6f8fa;border-radius:10px;padding:11px;font-size:11px;line-height:1.5}
+.timeline{border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.timeline-head{padding:9px 10px;background:#f5f7f9;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ruler{height:22px;background:repeating-linear-gradient(90deg,#fff 0,#fff 49px,#e7ebef 50px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:9px;color:#7a8491;padding:5px 8px}
+.track{display:flex;align-items:stretch;min-height:52px;border-bottom:1px solid var(--line);background:#fbfcfd}
+.track:last-child{border:0}.track-name{width:83px;flex-shrink:0;padding:8px 7px;font-size:10px;font-weight:900;color:#526071;border-right:1px solid var(--line);display:flex;align-items:center}
+.track-content{display:flex;gap:5px;padding:6px;overflow-x:auto;min-width:0;flex:1;align-items:center}
+.clip{min-width:90px;max-width:180px;flex:1;background:#ffeadb;border:1px solid #ffc69f;border-radius:7px;padding:7px;font-size:10px;cursor:pointer;overflow:hidden}
+.clip.selected{outline:2px solid var(--orange)}.clip small{display:block;color:#80502e;margin-top:4px}
+.audio-clip{background:#e3f1fb;border-color:#afd5ed}.playhead{height:3px;background:var(--orange);margin-left:83px}
+.scene-list{display:flex;gap:6px;overflow-x:auto;padding:2px 0}.scene-chip{white-space:nowrap;border:1px solid var(--line);padding:7px 9px;border-radius:8px;font-size:10px}.scene-chip.active{border-color:var(--orange);background:var(--soft)}
+.export-progress{height:7px;background:#e7ebef;border-radius:20px;overflow:hidden;margin-top:8px}.export-progress span{display:block;height:100%;width:0;background:var(--orange)}
+@media(max-width:850px){.app{grid-template-columns:1fr}.preview-area{grid-template-columns:minmax(140px,45%) 1fr}}
+@media(max-width:520px){.app{padding:7px}.panel,.workspace{padding:10px}.preview-area{grid-template-columns:1fr}.preview-shell canvas{width:min(72vw,280px)}}
 </style>
 </head>
 <body>
-<div class="app">
-  <section class="panel">
-    <h1>PEELINGBLOGGER V5 STUDIO</h1>
-    <div class="sub">Automatic script-to-scenes • 9:16 vertical preview</div>
-
-    <label for="topic">VIDEO TOPIC</label>
-    <input id="topic" value="NEW YEAR: SAUNA UG KARON" placeholder="Ibutang ang topic">
-
-    <label for="script">NARRATION SCRIPT</label>
-    <textarea id="script" placeholder="I-paste ang imong narration. Bulaga ang mga paragraph aron mahimong separate scenes.">Sa una, simple ra kaayo ang pagsaulog sa New Year. Magtapok ang pamilya, mag-andam og pagkaon, ug maghulat sa alas dose.
+<header><div><strong>PEELINGBLOGGER STUDIO V2</strong><br><small>Mobile-first • Timeline • Audio • Motion • Export</small></div><small>9:16 · 1080 × 1920 · 30 FPS target</small></header>
+<main class="app">
+<section class="panel">
+<h2>PROJECT & SCENES</h2>
+<label>VIDEO TOPIC</label><input id="topic" value="NEW YEAR: SAUNA UG KARON">
+<label>NARRATION SCRIPT</label><textarea id="script">Sa una, simple ra kaayo ang pagsaulog sa New Year. Magtapok ang pamilya, mag-andam og pagkaon, ug maghulat sa alas dose.
 
 Karon, lahi na ang dagan. Naa nay countdown sa cellphone, livestream, videos, ug daghang digital nga paagi sa pagselebrar.
 
 Pero bisan pa sa kausaban sa panahon, importante gihapon ang panaghiusa sa pamilya ug ang paglaum sa bag-ong tuig.
 
 PeelingBlogger ErnestRuelanCage — Follow, Like, Share, and Bookmark.</textarea>
-
-    <label for="theme">DESIGN THEME</label>
-    <select id="theme">
-      <option value="orange">Orange • White • Gray • Sky Blue</option>
-      <option value="cream">Cream • Orange Editorial</option>
-      <option value="dark">Dark • Orange Studio</option>
-    </select>
-
-    <label for="mascot">MASCOT IMAGE (optional)</label>
-    <input id="mascot" type="file" accept="image/*">
-    <div class="hint">I-upload ang imong approved Mascot Explainer V5 image. Kini nga file gigamit lang sa local preview.</div>
-
-    <div class="actions">
-      <button class="primary" id="build">GENERATE SCENES</button>
-      <button id="copy">COPY SCENE JSON</button>
-      <button id="download">DOWNLOAD HTML</button>
-      <button id="exportJson">DOWNLOAD JSON</button>
-    </div>
-    <div class="actions three">
-      <button id="prev">◀ PREV</button>
-      <button id="auto">AUTO: OFF</button>
-      <button id="next">NEXT ▶</button>
-    </div>
-    <div class="status" id="status">Ready. I-edit ang topic ug narration, dayon Generate Scenes.</div>
-    <div class="hint"><b>Note:</b> Kini nga version adunay local scene generation ug preview. Dili pa kini konektado sa external AI API, voice service, o MP4 renderer. GitHub Actions mahimong gamiton sa build/publish workflow; kinahanglan lahi nga secure backend kung magdugang og AI API.</div>
-  </section>
-
-  <section class="preview-wrap">
-    <div class="preview-head"><span>LIVE REEL PREVIEW</span><span class="pill">1080 × 1920 • 9:16</span></div>
-    <div class="stage" id="stage">
-      <div class="grid"></div><div class="orb"></div>
-      <div>
-        <div class="topline"><span class="brand">PEELINGBLOGGER</span><span id="counter">SCENE 1 / 4</span></div>
-        <div class="progress" id="progress"></div>
-      </div>
-      <div class="content" id="content"></div>
-      <div class="mascot-slot" id="mascotSlot">MASCOT<br>V5 IMAGE</div>
-      <div class="footer" id="footer">FOLLOW • LIKE • SHARE • BOOKMARK</div>
-    </div>
-    <div class="preview-controls">
-      <button id="prev2">◀ PREV</button><button class="primary" id="next2">NEXT SCENE</button><button id="replay">REPLAY</button>
-    </div>
-  </section>
+<div class="btns"><button class="primary" id="generate">GENERATE SCENES</button><button id="saveProject">SAVE PROJECT JSON</button></div>
+<label>DESIGN THEME</label><select id="theme"><option value="cream">Cream / Orange Editorial</option><option value="orange">Orange / White / Sky</option><option value="dark">Dark / Orange Studio</option></select>
+<h3>SELECTED SCENE</h3>
+<label>Scene title</label><input id="sceneTitle">
+<label>Caption / narration</label><textarea id="sceneText" style="min-height:75px"></textarea>
+<div class="row"><div><label>Duration (seconds)</label><input id="duration" type="number" min="2" max="60" step=".5" value="7"></div><div><label>Transition</label><select id="transition"><option>Fade</option><option>Slide</option><option>Zoom</option><option>Cut</option></select></div></div>
+<label>Motion effect</label><select id="effect"><option value="none">None</option><option value="zoom">Slow Zoom</option><option value="float">Float</option><option value="pop">Pop In</option><option value="shake">Gentle Shake</option></select>
+<div class="btns"><button id="applyScene">APPLY CHANGES</button><button id="deleteScene">DELETE SCENE</button></div>
+<h3>MEDIA & AUDIO</h3>
+<label>Upload mascot image</label><input id="mascot" type="file" accept="image/*">
+<label>Add audio (voiceover / music / SFX)</label><input id="audioFiles" type="file" accept="audio/*" multiple>
+<div class="note">Audio files are placed on the audio track and mixed during export. Browser tab must remain open while rendering.</div>
+<div class="btns"><button id="addScene">ADD SCENE</button><button id="downloadJson">DOWNLOAD JSON</button></div>
+<div class="status" id="status">Ready. Generate scenes, edit a clip, then preview and export.</div>
+</section>
+<section class="workspace">
+<div class="preview-area">
+<div><div class="preview-shell"><canvas id="preview" width="540" height="960"></canvas></div><div class="controls"><button id="back">◀</button><button class="primary" id="play">PLAY</button><button id="forward">▶</button></div></div>
+<div class="info"><b>LIVE PREVIEW</b><p id="previewMeta">Scene 1 · 7 seconds</p><div class="scene-list" id="sceneChips"></div><p class="note">Preview is a composition preview. Export renders the scenes into a video stream.</p><hr><b>EXPORT SETTINGS</b><label>Resolution</label><select id="resolution"><option value="540">540 × 960 (faster test)</option><option value="720">720 × 1280</option><option value="1080" selected>1080 × 1920</option></select><label>Frame rate</label><select id="fps"><option>30</option><option>24</option></select><button class="primary" id="export" style="width:100%;margin-top:10px">RENDER VIDEO</button><div class="export-progress"><span id="bar"></span></div><p class="note" id="exportNote">Export first tries native MP4 where supported. Otherwise it records WebM and attempts MP4 conversion with FFmpeg WebAssembly (internet required for the converter).</p></div>
 </div>
+<div class="timeline">
+<div class="timeline-head"><b style="font-size:11px">EDIT TIMELINE</b><span class="note" id="totalTime">Total: 28 sec</span></div>
+<div class="ruler">00:00　　　00:05　　　00:10　　　00:15　　　00:20　　　00:25</div>
+<div class="track"><div class="track-name">VIDEO</div><div class="track-content" id="videoTrack"></div></div>
+<div class="track"><div class="track-name">AUDIO</div><div class="track-content" id="audioTrack"><span class="note">No audio imported yet.</span></div></div>
+<div class="track"><div class="track-name">EFFECTS</div><div class="track-content" id="effectsTrack"><span class="note">Scene effects appear here.</span></div></div>
+</div>
+<div class="note">Tip: tap a scene clip to select it. Reorder scenes with the ↑ / ↓ buttons in the selected-scene controls below.</div>
+<div class="row"><button id="moveLeft">MOVE SCENE LEFT</button><button id="moveRight">MOVE SCENE RIGHT</button><button id="reset">RESET PREVIEW</button></div>
+</section>
+</main>
 <script>
 const $=id=>document.getElementById(id);
-let scenes=[],index=0,timer=null,mascotUrl=null;
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function splitScript(text){
-  return text.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
-}
-function makeScenes(){
-  const topic=$('topic').value.trim()||'PEELINGBLOGGER EXPLAINER';
-  const parts=splitScript($('script').value);
-  if(!parts.length){$('status').textContent='Palihog butangi og narration script.';return;}
-  scenes=parts.map((line,i)=>({
-    number:i+1,
-    tag:['HOOK','CONTEXT','KEY POINT','TAKEAWAY','OUTRO'][Math.min(i,4)]||'SCENE',
-    title:i===0?topic:(line.split(/[.!?]/)[0].slice(0,58)||topic),
-    narration:line,
-    footer:'PEELINGBLOGGER • '+topic.toUpperCase()
-  }));
-  index=0;render();
-  $('status').textContent=`Nahimo ang ${scenes.length} scenes gikan sa imong paragraphs.`;
-}
-function render(){
-  if(!scenes.length)return;
-  const s=scenes[index];
-  $('counter').textContent=`SCENE ${index+1} / ${scenes.length}`;
-  $('progress').innerHTML=scenes.map((_,i)=>`<i class="${i<=index?'done':''}"></i>`).join('');
-  $('content').innerHTML=`<div class="tag">${escapeHTML(s.tag)} • ${String(index+1).padStart(2,'0')}</div>
-    <h2 class="title">${escapeHTML(s.title)}</h2>
-    <div class="caption"><span class="typed" id="typed"></span></div>
-    <div class="stats"><div class="stat"><b>${String(index+1).padStart(2,'0')}</b><small>SCENE</small></div><div class="stat"><b>9:16</b><small>VERTICAL REEL</small></div></div>`;
-  $('footer').textContent=s.footer;
-  typeCaption(s.narration);
-}
-let typingTimer=null;
-function typeCaption(text){
-  clearInterval(typingTimer);let n=0;const target=$('typed');target.textContent='';
-  typingTimer=setInterval(()=>{n=Math.min(n+3,text.length);target.textContent=text.slice(0,n);if(n>=text.length)clearInterval(typingTimer);},18);
-}
-function go(n){if(!scenes.length)return;index=(n+scenes.length)%scenes.length;render();}
-function stopAuto(){clearInterval(timer);timer=null;$('auto').textContent='AUTO: OFF';}
-function toggleAuto(){if(timer){stopAuto();return;}$('auto').textContent='AUTO: ON';timer=setInterval(()=>{if(index<scenes.length-1)go(index+1);else stopAuto();},7000);}
-function setTheme(){
-  const v=$('theme').value,root=document.documentElement;
-  if(v==='dark'){root.style.setProperty('--paper','#101722');root.style.setProperty('--ink','#fff');root.style.setProperty('--line','rgba(255,255,255,.16)');root.style.setProperty('--sky','#245d7c');}
-  else if(v==='cream'){root.style.setProperty('--paper','#f7f1e5');root.style.setProperty('--ink','#20232a');root.style.setProperty('--line','rgba(24,32,43,.13)');root.style.setProperty('--sky','#b9d9e8');}
-  else{root.style.setProperty('--paper','#f7f8fa');root.style.setProperty('--ink','#18202b');root.style.setProperty('--line','rgba(24,32,43,.13)');root.style.setProperty('--sky','#75c9f2');}
-}
-function saveFile(name,content,type){const blob=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);}
-$('build').onclick=makeScenes;
-$('prev').onclick=$('prev2').onclick=()=>go(index-1);
-$('next').onclick=$('next2').onclick=()=>go(index+1);
-$('auto').onclick=toggleAuto;
-$('replay').onclick=()=>{render();};
-$('theme').onchange=setTheme;
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(scenes,null,2));$('status').textContent='Scene JSON copied.';}catch(e){$('status').textContent='Copy unavailable. Gamita ang Download JSON.';}};
-$('exportJson').onclick=()=>saveFile('peelingblogger-scenes.json',JSON.stringify({topic:$('topic').value,scenes},null,2),'application/json');
-$('download').onclick=()=>saveFile('peelingblogger-v5-studio.html','<!DOCTYPE html>\n'+document.documentElement.outerHTML,'text/html');
-$('mascot').onchange=e=>{const f=e.target.files[0];if(!f)return;if(mascotUrl)URL.revokeObjectURL(mascotUrl);mascotUrl=URL.createObjectURL(f);$('mascotSlot').innerHTML='';const img=document.createElement('img');img.src=mascotUrl;img.alt='Uploaded PeelingBlogger mascot';$('mascotSlot').appendChild(img);};
-makeScenes();setTheme();
-</script>
-</body>
-</html>
+let scenes=[],selected=0,audios=[],mascot=null,playing=false,playTimer=null,rendering=false;
+const canvas=$('preview'),ctx=canvas.getContext('2d');
+const themes={cream:{bg:'#f7f1e5',ink:'#20232a',accent:'#ff6b00',soft:'#fff'},orange:{bg:'#f7f8fa',ink:'#18202b',accent:'#ff6b00',soft:'#fff'},dark:{bg:'#111a25',ink:'#fff',accent:'#ff6b00',soft:'#263444'}};
+function splitScript(s){return s.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean)}
+function makeScenes(){const parts=splitScript($('script').value);if(!parts.length)return setStatus('Please add a narration script.');scenes=parts.map((text,i)=>({title:i===0?($('topic').value||'PEELINGBLOGGER'):text.split(/[.!?]/)[0].slice(0,55),text,duration:7,effect:'none',transition:'Fade'}));selected=0;refresh();setStatus(scenes.length+' scenes generated.')}
+function setStatus(s){$('status').textContent=s}
+function current(){return scenes[selected]}
+function refresh(){if(!scenes.length)return;const s=current();$('sceneTitle').value=s.title;$('sceneText').value=s.text;$('duration').value=s.duration;$('effect').value=s.effect;$('transition').value=s.transition;renderPreview(0);renderTimeline()}
+function renderTimeline(){$('videoTrack').innerHTML='';$('effectsTrack').innerHTML='';scenes.forEach((s,i)=>{let b=document.createElement('button');b.className='clip'+(i===selected?' selected':'');b.innerHTML='<b>'+(i+1)+'. '+esc(s.title)+'</b><small>'+s.duration+' sec</small>';b.onclick=()=>{selected=i;refresh()};$('videoTrack').appendChild(b);let e=document.createElement('div');e.className='clip';e.textContent=s.effect==='none'?'No effect':s.effect+' · '+s.transition;$('effectsTrack').appendChild(e)});$('audioTrack').innerHTML='';if(!audios.length)$('audioTrack').innerHTML='<span class="note">No audio imported yet.</span>';audios.forEach(a=>{let d=document.createElement('div');d.className='clip audio-clip';d.innerHTML='<b>'+esc(a.name)+'</b><small>Audio track · '+a.duration.toFixed(1)+'s</small>';d.onclick=()=>{a.volume=prompt('Volume 0.0 to 1.0',a.volume)??a.volume;a.volume=Math.max(0,Math.min(1,Number(a.volume)||0));renderTimeline()};$('audioTrack').appendChild(d)});$('sceneChips').innerHTML='';scenes.forEach((s,i)=>{let b=document.createElement('button');b.className='scene-chip'+(i===selected?' active':'');b.textContent='Scene '+(i+1);b.onclick=()=>{selected=i;refresh()};$('sceneChips').appendChild(b)});let total=scenes.reduce((n,s)=>n+s.duration,0);$('totalTime').textContent='Total: '+total.toFixed(1)+' sec';$('previewMeta').textContent='Scene '+(selected+1)+' · '+current().duration+' seconds'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function drawScene(c,s,elapsed=0,globalTime=0){let th=themes[$('theme').value];c.fillStyle=th.bg;c.fillRect(0,0,c.canvas.width,c.canvas.height);let w=c.canvas.width,h=c.canvas.height;
+c.save();c.globalAlpha=.16;c.strokeStyle=th.ink;for(let x=0;x<w;x+=34){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=0;y<h;y+=34){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}c.restore();
+let p=Math.min(1,elapsed/Math.max(.1,s.duration));let scale=1;if(s.effect==='zoom')scale=1+p*.07;if(s.effect==='pop')scale=.94+.06*Math.min(1,p*4);let dx=s.effect==='float'?Math.sin(globalTime*2)*5:0;let dy=s.effect==='float'?Math.cos(globalTime*2)*7:0;if(s.effect==='shake')dx=Math.sin(globalTime*18)*2;
+c.save();c.translate(w/2+dx,h/2+dy);c.scale(scale,scale);c.translate(-w/2,-h/2);
+c.fillStyle=th.ink;c.font='bold '+Math.round(w*.035)+'px Arial';c.fillText('PEELINGBLOGGER',w*.07,h*.085);c.textAlign='right';c.fillText('SCENE '+String(selected+1).padStart(2,'0'),w*.93,h*.085);c.textAlign='left';
+c.fillStyle=th.accent;c.beginPath();c.roundRect(w*.07,h*.14,w*.28,h*.035,14);c.fill();c.fillStyle='#fff';c.font='bold '+Math.round(w*.023)+'px Arial';c.fillText('EXPLAINER',w*.09,h*.165);
+let title=s.title||$('topic').value;c.fillStyle=th.ink;c.font='900 '+Math.round(w*.075)+'px Arial';wrap(c,title,w*.07,h*.31,w*.84,Math.round(w*.09));
+c.fillStyle=th.soft;c.globalAlpha=.95;c.beginPath();c.roundRect(w*.06,h*.52,w*.88,h*.25,18);c.fill();c.globalAlpha=1;c.strokeStyle=th.accent;c.lineWidth=7;c.beginPath();c.moveTo(w*.06,h*.54);c.lineTo(w*.06,h*.75);c.stroke();
+c.fillStyle=th.ink;c.font=' '+Math.round(w*.038)+'px Arial';wrap(c,s.text,w*.10,h*.58,w*.78,Math.round(w*.052));
+if(mascot){let mw=w*.25,mh=mw*1.35;try{c.drawImage(mascot,w*.68,h*.77,mw,mh)}catch(e){}}
+c.fillStyle=th.ink;c.globalAlpha=.75;c.font='bold '+Math.round(w*.021)+'px Arial';c.textAlign='center';c.fillText('FOLLOW • LIKE • SHARE • BOOKMARK',w/2,h*.95);c.textAlign='left';
+c.fillStyle='#d8dce1';c.fillRect(w*.07,h*.105,w*.86,5);c.fillStyle=th.accent;c.fillRect(w*.07,h*.105,w*.86*p,5);c.restore()}
+function wrap(c,text,x,y,maxWidth,lineHeight){let words=String(text).split(/\s+/),line='',yy=y,lines=0;for(let n=0;n<words.length;n++){let test=line+words[n]+' ';if(c.measureText(test).width>maxWidth&&line){c.fillText(line,x,yy);line=words[n]+' ';yy+=lineHeight;lines++;if(lines>=5)break}else line=test}if(lines<5)c.fillText(line,x,yy)}
+function renderPreview(t){if(!scenes.length)return;drawScene(ctx,current(),t,performance.now()/1000)}
+function apply(){let s=current();if(!s)return;s.title=$('sceneTitle').value;s.text=$('sceneText').value;s.duration=Math.max(2,Math.min(60,Number($('duration').value)||7));s.effect=$('effect').value;s.transition=$('transition').value;refresh();setStatus('Scene updated.')}
+function stop(){playing=false;clearInterval(playTimer);$('play').textContent='PLAY'}
+function play(){if(playing){stop();return}if(!scenes.length)return;playing=true;$('play').textContent='PAUSE';let start=Date.now(),dur=current().duration*1000;playTimer=setInterval(()=>{let t=Date.now()-start;renderPreview(t/1000);if(t>=dur){stop();if(selected<scenes.length-1){selected++;refresh();play()}}},33)}
+function audioLoad(file){return new Promise((resolve,reject)=>{let url=URL.createObjectURL(file),a=new Audio();a.src=url;a.onloadedmetadata=()=>resolve({name:file.name,file,url,duration:isFinite(a.duration)?a.duration:0,volume:1});a.onerror=reject})}
+$('generate').onclick=makeScenes;$('applyScene').onclick=apply;$('play').onclick=play;$('back').onclick=()=>{stop();selected=Math.max(0,selected-1);refresh()};$('forward').onclick=()=>{stop();selected=Math.min(scenes.length-1,selected+1);refresh()};
+$('addScene').onclick=()=>{scenes.push({title:'NEW SCENE',text:'Add your narration here.',duration:7,effect:'none',transition:'Fade'});selected=scenes.length-1;refresh()};
+$('deleteScene').onclick=()=>{if(scenes.length<=1)return setStatus('Keep at least one scene.');scenes.splice(selected,1);selected=Math.min(selected,scenes.length-1);refresh()};
+$('moveLeft').onclick=()=>{if(selected>0){[scenes[selected-1],scenes[selected]]=[scenes[selected],scenes[selected-1]];selected--;refresh()}};
+$('moveRight').onclick=()=>{if(selected<scenes.length-1){[scenes[selected+1],scenes[selected]]=[scenes[selected],scenes[selected+1]];selected++;refresh()}};
+$('theme').onchange=()=>renderPreview(0);
+$('mascot').onchange=e=>{let f=e.target.files[0];if(!f)return;let im=new Image();im.onload=()=>{mascot=im;renderPreview(0);setStatus('Mascot loaded.')};im.src=URL.createObjectURL(f)};
+$('audioFiles').onchange=async e=>{for(let f of e.target.files){try{audios.push(await audioLoad(f))}catch(err){setStatus('Could not load '+f.name)}}renderTimeline();setStatus(audios.length+' audio file(s) loaded. Tap an audio clip to adjust volume.')};
+function project(){return{app:'PeelingBlogger Studio V2',topic:$('topic').value,theme:$('theme').value,scenes:scenes.map(s=>({...s})),audio:audios.map(a=>({name:a.name,duration:a.duration,volume:a.volume}))}}
+function download(name,blob){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)}
+function saveJSON(){download('peelingblogger-v2-project.json',new Blob([JSON.stringify(project(),null,2)],{type:'application/json'}))}
+$('saveProject').onclick=$('downloadJson').onclick=saveJSON;
+$('reset').onclick=()=>{stop();selected=0;refresh()};
+async function exportVideo(){
+ if(rendering||!scenes.length)return;rendering=true;$('export').disabled=true;$('bar').style.width='0%';setStatus('Preparing video renderer…');
+ const W=Number($('resolution').value),H=Math.round(W*16/9),fps=Number($('fps').value),total=scenes.reduce((n,s)=>n+s.duration,0);
+ let out=document.createElement('canvas');out.width=W;out.height=H;let cx=out.getContext('2d');let stream=out.captureStream(fps);
+ let audioCtx=null,sourceNodes=[],dest=null;
+ try{
+  if(audios.length&&window.AudioContext){audioCtx=new AudioContext();dest=audioCtx.createMediaStreamDestination();for(let a of audios){let buf=await a.file.arrayBuffer();let decoded=await audioCtx.decodeAudioData(buf.slice(0));let src=audioCtx.createBufferSource(),gain=audioCtx.createGain();src.buffer=decoded;gain.gain.value=a.volume;src.connect(gain);gain.connect(dest);sourceNodes.push(src)}dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}
+  let mime=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'].find(x=>MediaRecorder.isTypeSupported(x))||'';
+  let chunks=[],rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:W>=1080?8000000:4500000}:undefined);
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  let stopped=new Promise((res,rej)=>{rec.onstop=res;rec.onerror=e=>rej(e.error||new Error('Recorder error'))});
+  let started=Date.now();rec.start(500);if(audioCtx){await audioCtx.resume();sourceNodes.forEach(n=>n.start())}
+  let last=0;
+  await new Promise(resolve=>{function frame(){let now=(Date.now()-started)/1000;if(now>=total){resolve();return}let cursor=0,idx=0,local=0;for(;idx<scenes.length;idx++){if(now<cursor+scenes[idx].duration){local=now-cursor;break}cursor+=scenes[idx].duration}if(idx>=scenes.length){resolve();return}let s=scenes[idx];let old=selected;selected=idx;drawScene(cx,s,local,now);selected=old;$('bar').style.width=(now/total*100)+'%';if(now-last>.5){$('status').textContent='Rendering '+Math.floor(now)+' / '+Math.ceil(total)+' seconds…';last=now}requestAnimationFrame(frame)}frame()});
+  rec.stop();await stopped;stream.getTracks().forEach(t=>t.stop());if(audioCtx)await audioCtx.close();
+  let recorded=new Blob(chunks,{type:rec.mimeType||mime||'video/webm'});$('bar').style.width='100%';
+  if(recorded.type.includes('mp4')){download('peelingblogger-studio-v2.mp4',recorded);setStatus('MP4 export complete.');}
+  else{setStatus('Video rendered. Trying MP4 conversion…');try{let mp4=await convertToMp4(recorded);download('peelingblogger-studio-v2.mp4',mp4);setStatus('MP4 conversion complete.');}catch(err){download('peelingblogger-studio-v2.webm',recorded);setStatus('MP4 converter unavailable: downloaded
