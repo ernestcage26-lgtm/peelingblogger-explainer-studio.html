@@ -113,7 +113,7 @@ function apply(){let s=current();if(!s)return;s.title=$('sceneTitle').value;s.te
 function stop(){playing=false;clearInterval(playTimer);$('play').textContent='PLAY'}
 function play(){if(playing){stop();return}if(!scenes.length)return;playing=true;$('play').textContent='PAUSE';let start=Date.now(),dur=current().duration*1000;playTimer=setInterval(()=>{let t=Date.now()-start;renderPreview(t/1000);if(t>=dur){stop();if(selected<scenes.length-1){selected++;refresh();play()}}},33)}
 function audioLoad(file){return new Promise((resolve,reject)=>{let url=URL.createObjectURL(file),a=new Audio();a.src=url;a.onloadedmetadata=()=>resolve({name:file.name,file,url,duration:isFinite(a.duration)?a.duration:0,volume:1});a.onerror=reject})}
-$('generate').onclick=makeScenes;$('applyScene').onclick=apply;$('play').onclick=play;$('back').onclick=()=>{stop();selected=Math.max(0,selected-1);refresh()};$('forward').onclick=()=>{stop();selected=Math.min(scenes.length-1,selected+1);refresh()};
+document.getElementById('generate').addEventListener('click', makeScenes);$('applyScene').onclick=apply;$('play').onclick=play;$('back').onclick=()=>{stop();selected=Math.max(0,selected-1);refresh()};$('forward').onclick=()=>{stop();selected=Math.min(scenes.length-1,selected+1);refresh()};
 $('addScene').onclick=()=>{scenes.push({title:'NEW SCENE',text:'Add your narration here.',duration:7,effect:'none',transition:'Fade'});selected=scenes.length-1;refresh()};
 $('deleteScene').onclick=()=>{if(scenes.length<=1)return setStatus('Keep at least one scene.');scenes.splice(selected,1);selected=Math.min(selected,scenes.length-1);refresh()};
 $('moveLeft').onclick=()=>{if(selected>0){[scenes[selected-1],scenes[selected]]=[scenes[selected],scenes[selected-1]];selected--;refresh()}};
